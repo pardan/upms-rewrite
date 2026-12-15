@@ -9,3 +9,4 @@ dist/
 secrets.toml
 upms.toml
 /legacy/
+/COMMIT_MSG.txt

@@ -47,7 +47,7 @@ ignore = ["PLR2004"]
 python_version = "3.11"
 platform = "linux"
 strict = true
-files = ["src", "tests", "tools"]
+files = ["src", "tests", "tools", "migrations"]
 
 [[tool.mypy.overrides]]
 module = ["pymodbus.*", "pysnmp.*", "gpiod.*"]

@@ -86,7 +86,7 @@ Semua timestamp UTC, kolom `ts DATETIME(3)`.
 | `alarm` | id, device_id, code, level, started_at, ended_at | Alarm aktif: `ended_at IS NULL` |
 | `outbox` | id, created_at, topic, payload, attempts, sent_at | Dikirim urut `id`; dihapus setelah retention |
 | `link_status` | id PK=1, online, last_success_at, last_error | Diisi `upms-sender` |
-| `modem_status` | id PK=1, ts, operator, signal, data_used, state | Diisi `upms-network` |
+| `modem_status` | id PK=1, ts, operator, signal_dbm, data_used_bytes, state | Diisi `upms-network` |
 | `event_log` | id, ts, service, event, detail JSON | reboot, safe_state, modem_reset, remote_open, dan lain-lain |
 | `command` | id, created_at, kind, args JSON, created_by, status, finished_at, result | Antrian aksi |
 | `setting` | key PK, value JSON, updated_at | Config yang bisa diubah dari web |

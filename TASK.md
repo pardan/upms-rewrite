@@ -32,8 +32,8 @@ Aturan untuk setiap task kode: lolos `ruff`, `mypy`, dan `pytest`; komentar semi
 | C-03 | Hardening OS | `deploy/nftables/`, konfigurasi SSH | SSH key only, root login mati, nftables aktif, layanan tidak terpakai tidak terpasang | C-01 | todo |
 | C-04 | Waktu | Konfigurasi chrony dan RTC | Jam benar setelah boot tanpa network; sinkron saat online | C-01 | todo |
 | C-05 | MariaDB | `deploy/mariadb/` | Datadir di `/data/mysql`, konfigurasi tuning, user per service | C-02 | todo |
-| C-06 | Schema dan migrasi | `src/upms/db/`, `migrations/` | Semua tabel di ARCHITECTURE.md bagian 4 dibuat lewat Alembic | C-05, S-03 | todo |
-| C-07 | Modul config | `src/upms/config.py` | Membaca `upms.toml`, `secrets.toml`, dan tabel `setting`; credential tidak pernah masuk log | C-06 | doing |
+| C-06 | Schema dan migrasi | `src/upms/db/`, `migrations/` | Semua tabel di ARCHITECTURE.md bagian 4 dibuat lewat Alembic | C-05, S-03 | done |
+| C-07 | Modul config | `src/upms/config.py` | Membaca `upms.toml`, `secrets.toml`, dan tabel `setting`; credential tidak pernah masuk log | C-06 | done |
 | C-08 | Kerangka service | Base loop, heartbeat systemd, logging | Service contoh di-restart systemd saat berhenti mengirim heartbeat | C-07 | doing |
 | C-09 | Unit systemd | `deploy/systemd/` | Semua service dengan `Restart=always`, `WatchdogSec`, opsi hardening | C-08 | todo |
 | C-10 | `upms-sender` | `src/upms/services/sender.py` | Outbox terkirim urut lewat MQTT TLS; gagal kirim tidak menghapus data; `link_status` terisi | C-08, S-10 | todo |
@@ -106,7 +106,8 @@ Aturan untuk setiap task kode: lolos `ruff`, `mypy`, dan `pytest`; komentar semi
 | S-01 | Repository lokal sudah dibuat (`git init`, branch `main`). Belum ada remote, jadi push dan proteksi branch belum bisa |
 | S-02 | Disimpan di folder `legacy/` (di-ignore git, tidak masuk repository), dengan `legacy/README.md` berisi asal file |
 | S-07 | Kode dan unit test selesai. Belum diuji dengan adaptor USB-RS485 dan rectifier asli (butuh S-05). Pemisahan frame berdasarkan jeda 3,5 karakter; latency adaptor USB bisa membuat frame tergabung |
-| C-07 | Baca `upms.toml` dan `secrets.toml` selesai. Baca tabel `setting` menunggu C-06 |
+| C-07 | `config.py` (file TOML) dan `db/settings.py` (tabel `setting`: baca, simpan, penanda perubahan `settings_changed_at` untuk reload tanpa restart) |
 | C-08 | Base loop, heartbeat (`WATCHDOG=1`), logging ke stdout selesai. Uji restart oleh systemd menunggu Orange Pi (S-06) |
 | S-10 | `docs/payload-nms.md` selesai dari source. Contoh payload masih rekonstruksi dari kode; perlu payload tertangkap dari test bench, dan status TLS port 8883 belum pasti (kode lama tanpa opsi TLS) |
+| C-06 | `db/schema.py` (SQLAlchemy Core) dan `migrations/versions/0001_initial_schema.py`. Diuji di MariaDB 11.8 (Docker, `deploy/dev/compose.yaml`): migrasi cocok dengan schema, downgrade bersih, CHECK dan FK menolak data salah. Versi MariaDB di Orange Pi OS dicek lagi di S-06. Kolom `modem_status` jadi `signal_dbm` dan `data_used_bytes` (`signal` reserved word di MariaDB) |
 | D-01 | `Reading`, `Driver`, `SerialLink` (timeout dan batas panjang frame), `open_link` per siklus |
