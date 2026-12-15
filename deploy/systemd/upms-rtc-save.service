@@ -1,0 +1,7 @@
+[Unit]
+Description=UPMS write synced time to DS3231
+After=chrony.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/upms/current/deploy/rtc/rtc-save.sh

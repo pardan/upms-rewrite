@@ -1,0 +1,14 @@
+[Unit]
+Description=UPMS load time from DS3231
+DefaultDependencies=no
+After=systemd-modules-load.service local-fs.target
+Before=time-sync.target chrony.service upms.target
+Wants=time-sync.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh /opt/upms/current/deploy/rtc/rtc-load.sh
+
+[Install]
+WantedBy=sysinit.target
