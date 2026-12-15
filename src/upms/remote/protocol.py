@@ -8,6 +8,7 @@ SN_LENGTH = 18
 SSH_PORT_BASE = 18000
 WEB_PORT_BASE = 19000
 MAX_DURATION_MIN = 120
+DEFAULT_DURATION_MIN = 30
 
 
 class InvalidCommandError(Exception):
@@ -47,28 +48,31 @@ def site_ports(
 
 
 def parse_dmt_command(payload: bytes) -> DmtCommand:
+    # Flat JSON object as parsed by legacy remotectl_sub parse_mqtt_cmd (docs/dmt-protocol.md).
     try:
         message = json.loads(payload)
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise InvalidCommandError("not JSON") from error
-    action = message.get("set") if isinstance(message, dict) else None
-    if not isinstance(action, list) or not action or not isinstance(action[0], str):
-        raise InvalidCommandError("missing set list")
-    name = action[0].lower()
-    if name == "reboot":
+    if not isinstance(message, dict):
+        raise InvalidCommandError("object expected")
+    if message.get("set") == "reboot":
         return DmtCommand("reboot")
-    if name == "remote":
-        return _remote(action[1:])
-    raise InvalidCommandError(f"unsupported command {name!r}")
-
-
-def _remote(arguments: list[object]) -> DmtCommand:
-    mode = arguments[0] if arguments else None
-    if mode == "disconnect":
+    if message.get("remote") == "connect":
+        return DmtCommand("remote_open", _duration(message.get("duration", DEFAULT_DURATION_MIN)))
+    if message.get("remote") == "disconnect":
         return DmtCommand("remote_close")
-    duration = arguments[1] if len(arguments) > 1 else None
-    if mode != "connect" or not isinstance(duration, int) or isinstance(duration, bool):
-        raise InvalidCommandError("remote needs connect with minutes or disconnect")
-    if not 1 <= duration <= MAX_DURATION_MIN:
+    if message.get("get") == "parameter":
+        return DmtCommand("get_parameter")
+    raise InvalidCommandError("no supported command")
+
+
+def _duration(value: object) -> int:
+    if isinstance(value, bool):
+        raise InvalidCommandError("duration must be minutes")
+    if isinstance(value, str) and value.strip().isdigit():
+        value = int(value)
+    if not isinstance(value, int):
+        raise InvalidCommandError("duration must be minutes")
+    if not 1 <= value <= MAX_DURATION_MIN:
         raise InvalidCommandError(f"duration must be 1..{MAX_DURATION_MIN} minutes")
-    return DmtCommand("remote_open", duration)
+    return value

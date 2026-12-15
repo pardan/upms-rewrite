@@ -10,11 +10,16 @@ from sqlalchemy import Engine
 
 from upms.db import commands, events
 from upms.db.schema import utcnow
+from upms.db.settings import load_settings
+from upms.payload.nms import render
+from upms.payload.snapshot import build_snapshot, load_device_states
 from upms.remote.protocol import InvalidCommandError, parse_dmt_command
 
 SERVICE = "upms-remote"
 TUNNEL_COMMANDS = ("remote_open", "remote_close")
 STATUS_TOPIC = "dmt/spms/remote_status"
+PARAMETER_TOPIC = "dmt/spms/parameter"
+ONLINE, OFFLINE = "online", "offline"
 
 log = logging.getLogger(SERVICE)
 
@@ -63,6 +68,9 @@ class RemoteService:
             log.warning("rejected DMT command: %s", error)
             self._log("remote_rejected", {"error": str(error), "payload": payload[:200].hex()})
             return
+        if command.kind == "get_parameter":
+            self._send_parameter()
+            return
         args = {"duration_min": command.duration_min} if command.duration_min else None
         with self._engine.begin() as connection:
             commands.submit(connection, command.kind, "dmt", args)
@@ -86,19 +94,19 @@ class RemoteService:
             self._tunnel.start()
         except OSError as failure:
             self._log("remote_failed", {"error": str(failure)})
-            self._send_status("connect", duration_min, "failed")
+            self._send_status("connect", duration_min, OFFLINE)
             return f"{type(failure).__name__}: {failure}"
         self._open_until = self._now() + timedelta(minutes=duration_min)
         self._duration_min = duration_min
         self._log("remote_open", {"duration_min": duration_min, "by": requested_by})
-        self._send_status("connect", duration_min, "connected")
+        self._send_status("connect", duration_min, ONLINE)
         return None
 
     def _close(self, reason: str) -> None:
         self._tunnel.stop()
         if self._open_until is not None:
             self._log("remote_close", {"reason": reason})
-            self._send_status("disconnect", self._duration_min, "disconnected")
+            self._send_status("disconnect", self._duration_min, OFFLINE)
         self._open_until = None
         self._duration_min = 0
 
@@ -109,7 +117,7 @@ class RemoteService:
             self._close("duration ended")
         elif not self._tunnel.running:
             self._log("remote_failed", {"error": "frpc exited"})
-            self._send_status("connect", self._duration_min, "failed")
+            self._send_status("connect", self._duration_min, OFFLINE)
             self._open_until = None
             self._tunnel.stop()
 
@@ -124,6 +132,18 @@ class RemoteService:
             self._report(STATUS_TOPIC, json.dumps(message))
         except Exception as failure:
             log.warning("status not sent: %s", failure)
+
+    def _send_parameter(self) -> None:
+        now = self._now()
+        with self._engine.connect() as connection:
+            settings = load_settings(connection)
+            payload = render(build_snapshot(load_device_states(connection, now), settings, now))
+        try:
+            self._report(PARAMETER_TOPIC, payload)
+        except Exception as failure:
+            log.warning("parameter not sent: %s", failure)
+            return
+        self._log("parameter_sent", {"topic": PARAMETER_TOPIC})
 
     def _log(self, event: str, detail: dict[str, Any]) -> None:
         with self._engine.begin() as connection:

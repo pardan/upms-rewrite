@@ -36,6 +36,7 @@ EVENT_LABELS = {
     "remote_failed": "Remote gagal",
     "remote_rejected": "Perintah remote ditolak",
     "provision": "Provision",
+    "parameter_sent": "Parameter dikirim ke DMT",
 }
 RECTIFIER_STATUS_LABELS = {
     "ac_fail": "AC input",

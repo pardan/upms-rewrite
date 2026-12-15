@@ -31,9 +31,12 @@ def test_unusable_serial_number(serial_number: str) -> None:
 @pytest.mark.parametrize(
     ("payload", "expected"),
     [
-        (b'{"set": ["reboot", 2]}', DmtCommand("reboot")),
-        (b'{"set": ["remote", "connect", 15]}', DmtCommand("remote_open", 15)),
-        (b'{"set": ["remote", "disconnect"]}', DmtCommand("remote_close")),
+        (b'{"set": "reboot"}', DmtCommand("reboot")),
+        (b'{"remote": "connect", "duration": 15}', DmtCommand("remote_open", 15)),
+        (b'{"remote": "connect", "duration": "45"}', DmtCommand("remote_open", 45)),
+        (b'{"remote": "connect"}', DmtCommand("remote_open", 30)),
+        (b'{"remote": "disconnect", "duration": 30}', DmtCommand("remote_close")),
+        (b'{"get": "parameter", "host": "evil.example", "user": "x"}', DmtCommand("get_parameter")),
     ],
 )
 def test_parse_commands(payload: bytes, expected: DmtCommand) -> None:
@@ -45,12 +48,14 @@ def test_parse_commands(payload: bytes, expected: DmtCommand) -> None:
     [
         b"reboot",
         b"[]",
-        b'{"set": []}',
-        b'{"set": ["shell", "rm -rf /"]}',
-        b'{"set": ["remote", "connect", 0]}',
-        b'{"set": ["remote", "connect", 121]}',
-        b'{"set": ["remote", "connect", "15"]}',
-        b'{"set": ["remote", "connect", true]}',
+        b"{}",
+        b'{"set": ["reboot", 2]}',
+        b'{"set": "shutdown"}',
+        b'{"server": "saved", "ipserver": "1.2.3.4"}',
+        b'{"remote": "connect", "duration": 0}',
+        b'{"remote": "connect", "duration": 121}',
+        b'{"remote": "connect", "duration": true}',
+        b'{"remote": "connect", "duration": "abc"}',
         b"\xff",
     ],
 )

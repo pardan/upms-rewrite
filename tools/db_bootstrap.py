@@ -54,7 +54,13 @@ GRANTS: Mapping[str, Mapping[str, str]] = {
         "event_log": "INSERT",
         "command": "SELECT, UPDATE",
     },
-    "remote": {"command": "SELECT, INSERT, UPDATE", "event_log": "INSERT", "setting": "SELECT"},
+    "remote": {
+        "command": "SELECT, INSERT, UPDATE",
+        "event_log": "INSERT",
+        "setting": "SELECT",
+        "device": "SELECT",
+        "latest_reading": "SELECT",
+    },
     "led": {"link_status": "SELECT", "alarm": "SELECT"},
     "provision": {
         "setting": "SELECT, INSERT, UPDATE",
