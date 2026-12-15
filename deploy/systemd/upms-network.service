@@ -1,0 +1,34 @@
+[Unit]
+Description=UPMS modem and network recovery
+After=network-online.target mariadb.service
+Wants=network-online.target mariadb.service
+PartOf=upms.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+ExecStart=/opt/upms/current/venv/bin/python -m upms.services.network_main
+WatchdogSec=180
+User=root
+Restart=always
+RestartSec=5
+NotifyAccess=main
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+DevicePolicy=closed
+DeviceAllow=char-gpiochip rw
+CapabilityBoundingSet=CAP_DAC_OVERRIDE
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+
+[Install]
+WantedBy=upms.target

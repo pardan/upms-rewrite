@@ -1,0 +1,37 @@
+[Unit]
+Description=UPMS remote access
+After=network-online.target mariadb.service
+Wants=network-online.target mariadb.service
+PartOf=upms.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+ExecStart=/opt/upms/current/venv/bin/python -m upms.services.remote_main
+WatchdogSec=60
+User=upms
+Group=upms
+Restart=always
+RestartSec=5
+NotifyAccess=main
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+PrivateDevices=yes
+ProtectKernelTunables=yes
+CapabilityBoundingSet=
+RuntimeDirectory=upms
+RuntimeDirectoryMode=0700
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=upms.target

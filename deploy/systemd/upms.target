@@ -1,0 +1,7 @@
+[Unit]
+Description=UPMS services
+Wants=upms-provision.service upms-sender.service upms-network.service upms-remote.service upms-led.service
+After=upms-provision.service
+
+[Install]
+WantedBy=multi-user.target
