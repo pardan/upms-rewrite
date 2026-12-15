@@ -8,7 +8,7 @@ from upms.services.power import SERVICE, PowerService, SystemPowerActions
 
 
 def main() -> None:
-    config = load_config()
+    config = load_config(service="power")
     engine = create_db_engine(database_url(config.database))
     try:
         with input_lines(config.gpio.chip, {"v48": config.gpio.di_mains}, SERVICE) as inputs:

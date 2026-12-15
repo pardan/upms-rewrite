@@ -147,7 +147,7 @@ def _write_private(path: Path, text: str) -> None:
 
 def main() -> None:
     configure_logging()
-    engine = create_db_engine(database_url(load_config().database))
+    engine = create_db_engine(database_url(load_config(service="provision").database))
     try:
         steps = Provisioner(engine).provision()
         log.info("provisioned: %s", ", ".join(steps) or "nothing to do")

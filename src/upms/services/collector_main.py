@@ -10,7 +10,7 @@ from upms.services.collector import SERVICE, CollectorService
 
 
 def main() -> None:
-    config = load_config()
+    config = load_config(service="collector")
     engine = create_db_engine(database_url(config.database))
     gpio = config.gpio
     offsets = {"door": gpio.di_door, "batt_stolen": gpio.di_battery}

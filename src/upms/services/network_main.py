@@ -15,7 +15,7 @@ def usb_reset() -> None:
 
 
 def main() -> None:
-    config = load_config()
+    config = load_config(service="network")
     engine = create_db_engine(database_url(config.database))
     try:
         with (

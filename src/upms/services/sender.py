@@ -86,7 +86,7 @@ class SenderService:
 
 
 def main() -> None:
-    config = load_config()
+    config = load_config(service="sender")
     engine = create_db_engine(database_url(config.database))
     publisher = MqttPublisher(config.nms, client_id=f"upms-{socket.gethostname()}")
     try:

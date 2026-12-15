@@ -11,7 +11,7 @@ LEDS_ACTIVE_LOW = True
 
 
 def main() -> None:
-    config = load_config()
+    config = load_config(service="led")
     engine = create_db_engine(database_url(config.database))
     gpio = config.gpio
     try:

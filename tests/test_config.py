@@ -44,3 +44,17 @@ def test_missing_secret(tmp_path: Path) -> None:
 
     with pytest.raises(ConfigError, match=r"missing section \[nms\]"):
         load_config(EXAMPLES / "upms.example.toml", secrets)
+
+
+def test_service_account_overrides_default(tmp_path: Path) -> None:
+    secrets = tmp_path / "secrets.toml"
+    secrets.write_text(
+        (EXAMPLES / "secrets.example.toml").read_text()
+        + '\n[database.sender]\nuser = "upms_sender"\npassword = "sender-pass"\n'
+    )
+
+    sender = load_config(EXAMPLES / "upms.example.toml", secrets, service="sender")
+    other = load_config(EXAMPLES / "upms.example.toml", secrets, service="led")
+
+    assert (sender.database.user, sender.database.password.value) == ("upms_sender", "sender-pass")
+    assert (other.database.user, other.database.password.value) == ("upms", "secret-password")

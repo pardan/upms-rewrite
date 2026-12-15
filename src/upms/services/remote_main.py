@@ -33,7 +33,7 @@ class FrpcTunnel:
 
 
 def main() -> None:
-    config = load_config()
+    config = load_config(service="remote")
     engine = create_db_engine(database_url(config.database))
     with engine.connect() as connection:
         serial_number = str(load_settings(connection).get("site.serial_number", ""))

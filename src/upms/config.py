@@ -83,11 +83,16 @@ class AppConfig:
 def load_config(
     config_path: Path = DEFAULT_CONFIG_PATH,
     secrets_path: Path = DEFAULT_SECRETS_PATH,
+    service: str | None = None,
 ) -> AppConfig:
     config = _read_toml(config_path)
     secrets = _read_toml(secrets_path)
+    database_secret = _section(secrets, "database")
+    service_account = database_secret.get(service) if service else None
+    if isinstance(service_account, dict):
+        database_secret = service_account
     return AppConfig(
-        database=_database(_section(config, "database"), _section(secrets, "database")),
+        database=_database(_section(config, "database"), database_secret),
         rs485=_serial(_section(config, "rs485")),
         nms=_mqtt(_section(config, "nms"), _section(secrets, "nms")),
         dmt=_mqtt(_section(config, "dmt"), _section(secrets, "dmt")),
@@ -133,7 +138,7 @@ def _database(public: dict[str, Any], secret: dict[str, Any]) -> DatabaseConfig:
         host=_get(public, "host", str, "127.0.0.1"),
         port=_get(public, "port", int, 3306),
         name=_get(public, "name", str, "upms"),
-        user=_get(public, "user", str),
+        user=_get(secret, "user", str, _get(public, "user", str)),
         password=_secret(secret, "password"),
     )
 

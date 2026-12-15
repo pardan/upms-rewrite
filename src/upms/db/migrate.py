@@ -44,7 +44,9 @@ def main(argv: list[str]) -> None:
     parser.add_argument("--secrets", type=Path, default=DEFAULT_SECRETS_PATH)
     args = parser.parse_args(argv)
 
-    engine = create_db_engine(database_url(load_config(args.config, args.secrets).database))
+    engine = create_db_engine(
+        database_url(load_config(args.config, args.secrets, service="migrate").database)
+    )
     try:
         if args.action == "upgrade":
             upgrade(engine, args.revision)
