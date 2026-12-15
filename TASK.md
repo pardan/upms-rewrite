@@ -59,7 +59,7 @@ Aturan untuk setiap task kode: lolos `ruff`, `mypy`, dan `pytest`; komentar semi
 | D-05 | Driver DI | `src/upms/drivers/di.py` | Pintu, baterai dicuri, 48 V terbaca benar lewat libgpiod | D-01, S-06 | todo |
 | D-06 | `upms-collector` | `src/upms/services/collector.py` | Polling per device sesuai interval; batch insert; `latest_reading` terbarui | D-02..D-05, C-08 | todo |
 | D-07 | Deteksi alarm | `src/upms/services/alarm.py` | Alarm threshold, komunikasi putus, dan DI tercatat dengan waktu mulai dan selesai | D-06 | todo |
-| D-08 | Pembentuk payload NMS | `src/upms/payload/` | Payload identik strukturnya dengan contoh di `docs/payload-nms.md`; masuk ke `outbox` | D-06, S-10 | todo |
+| D-08 | Pembentuk payload NMS | `src/upms/payload/` | Payload identik strukturnya dengan contoh di `docs/payload-nms.md`; masuk ke `outbox` | D-06, S-10 | done |
 | D-09 | Uji payload di NMS | Laporan di `docs/testing/` | NMS menerima dan menampilkan data dari test bench | D-08, C-10 | todo |
 
 ## Tahap 4: Web
@@ -111,4 +111,5 @@ Aturan untuk setiap task kode: lolos `ruff`, `mypy`, dan `pytest`; komentar semi
 | S-10 | `docs/payload-nms.md` selesai dari source. Contoh payload masih rekonstruksi dari kode; perlu payload tertangkap dari test bench, dan status TLS port 8883 belum pasti (kode lama tanpa opsi TLS) |
 | C-06 | `db/schema.py` (SQLAlchemy Core) dan `migrations/versions/0001_initial_schema.py`. Diuji di MariaDB 11.8 (Docker, `deploy/dev/compose.yaml`): migrasi cocok dengan schema, downgrade bersih, CHECK dan FK menolak data salah. Versi MariaDB di Orange Pi OS dicek lagi di S-06. Kolom `modem_status` jadi `signal_dbm` dan `data_used_bytes` (`signal` reserved word di MariaDB) |
 | C-10 | `services/sender.py`, `mqtt.py`, `db/outbox.py`. Outbox dikirim urut `id` dengan QoS 1 (software lama QoS 0) dan dianggap terkirim setelah PUBACK; gagal kirim hanya menambah `attempts` dan berhenti di pesan itu supaya urutan tetap; `link_status` diisi setiap tick; pesan terkirim dihapus setelah `retention_days` (default 30). Diuji dengan MariaDB dan Mosquitto lokal (`deploy/dev/compose.yaml`). Sisa: uji TLS ke broker NMS (kode lama tanpa TLS, lihat `docs/payload-nms.md`), dan apakah broker NMS menerima QoS 1 |
+| D-08 | `payload/nms.py` (render persis format lama: spasi, urutan key, format angka per brand, kode N/A saat SMU lost, pack BMS 1 kosong) dan `payload/snapshot.py` (baca `device` + `latest_reading` + `setting`, device basi dianggap lost, masuk `outbox`). Output sama byte per byte dengan contoh di `docs/payload-nms.md`. Kontrak isi reading per device di `docs/reading-contract.md`. Penjadwalan kirim (tiap `nms.interval_min` dan saat alarm berubah) dikerjakan di D-06. Beda yang disengaja: string di-escape JSON (software lama menyisipkan mentah) |
 | D-01 | `Reading`, `Driver`, `SerialLink` (timeout dan batas panjang frame), `open_link` per siklus |
