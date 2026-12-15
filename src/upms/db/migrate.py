@@ -11,7 +11,9 @@ from sqlalchemy import Engine
 from upms.config import DEFAULT_CONFIG_PATH, DEFAULT_SECRETS_PATH, load_config
 from upms.db.engine import create_db_engine, database_url
 
-MIGRATIONS_DIR = Path(__file__).resolve().parents[3] / "migrations"
+PACKAGED_MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
+SOURCE_MIGRATIONS = Path(__file__).resolve().parents[3] / "migrations"
+MIGRATIONS_DIR = PACKAGED_MIGRATIONS if PACKAGED_MIGRATIONS.is_dir() else SOURCE_MIGRATIONS
 
 
 def alembic_config() -> Config:

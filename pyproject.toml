@@ -42,6 +42,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/upms"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"migrations" = "upms/migrations"
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
@@ -58,7 +61,7 @@ max-args = 7
 python_version = "3.11"
 platform = "linux"
 strict = true
-files = ["src", "tests", "tools", "migrations"]
+files = ["src", "tests", "tools", "migrations", "deploy"]
 
 [[tool.mypy.overrides]]
 module = ["pymodbus.*", "pysnmp.*", "gpiod.*"]
