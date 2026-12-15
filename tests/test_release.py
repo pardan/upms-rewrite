@@ -181,3 +181,14 @@ def test_fallback_extraction_installs_plain_artifact(
     releases.install(artifact(tmp_path, "0.1.0"))
 
     assert releases.current_version() == "0.1.0"
+
+
+def test_offline_install_only_switches_symlink(tmp_path: Path, runner: FakeRunner) -> None:
+    releases = release.Releases(tmp_path / "opt", runner, python="python3", offline=True)
+
+    releases.install(artifact(tmp_path, "0.1.0"))
+    releases.install(artifact(tmp_path, "0.2.0"))
+    releases.rollback()
+
+    assert releases.current_version() == "0.1.0"
+    assert not [call for call in runner.calls if "upms.db.init" in call or call[0] == "systemctl"]

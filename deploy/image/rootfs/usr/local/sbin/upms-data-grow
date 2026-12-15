@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+part=$(findmnt -no SOURCE /data)
+disk=/dev/$(lsblk -no PKNAME "$part")
+number=$(cat "/sys/class/block/${part#/dev/}/partition")
+growpart "$disk" "$number" || [ $? -eq 1 ]
+resize2fs "$part"
+touch /data/.grown

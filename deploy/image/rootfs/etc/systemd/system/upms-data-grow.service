@@ -1,0 +1,12 @@
+[Unit]
+Description=Grow the UPMS data partition to the end of the card
+RequiresMountsFor=/data
+ConditionPathExists=!/data/.grown
+Before=mariadb.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/upms-data-grow
+
+[Install]
+WantedBy=multi-user.target

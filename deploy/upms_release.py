@@ -41,8 +41,15 @@ def extract_safely(archive: tarfile.TarFile, target: Path) -> None:
 
 
 class Releases:
-    def __init__(self, root: Path = ROOT, runner: Runner = run, python: str = sys.executable):
+    def __init__(
+        self,
+        root: Path = ROOT,
+        runner: Runner = run,
+        python: str = sys.executable,
+        offline: bool = False,
+    ):
         self.root = root
+        self.offline = offline
         self.releases = root / "releases"
         self.current = root / "current"
         self._run = runner
@@ -72,6 +79,10 @@ class Releases:
         previous = self.current_version()
         if previous:
             (target / PREVIOUS_FILE).write_text(previous + "\n")
+        if self.offline:
+            self._point_current(version)
+            self._prune()
+            return version
         try:
             self._migrate(target)
         except subprocess.CalledProcessError as error:
@@ -92,7 +103,10 @@ class Releases:
             version = previous_file.read_text().strip()
         if not (self.releases / version).is_dir():
             raise ReleaseError(f"release {version} is not installed")
-        self._activate(version, fallback=current)
+        if self.offline:
+            self._point_current(version)
+        else:
+            self._activate(version, fallback=current)
         return version
 
     def _unpack(self, artifact: Path, staging: Path) -> str:
@@ -157,6 +171,8 @@ class Releases:
 
 def main(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(prog="upms-release")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--offline", action="store_true")
     commands = parser.add_subparsers(dest="command", required=True)
     install = commands.add_parser("install")
     install.add_argument("artifact", type=Path)
@@ -165,7 +181,7 @@ def main(argv: list[str]) -> None:
     commands.add_parser("status")
     args = parser.parse_args(argv)
 
-    releases = Releases()
+    releases = Releases(args.root, offline=args.offline)
     if args.command == "install":
         print(f"installed {releases.install(args.artifact)}")
     elif args.command == "rollback":

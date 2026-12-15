@@ -1,0 +1,15 @@
+[connection]
+id=lan
+type=ethernet
+interface-name=end0
+autoconnect=true
+
+[ipv4]
+method=manual
+address1=192.168.137.100/24,192.168.137.1
+address2=192.168.0.245/24
+route-metric=1000
+dns=8.8.8.8;
+
+[ipv6]
+method=disabled

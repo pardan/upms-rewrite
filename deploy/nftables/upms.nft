@@ -1,7 +1,7 @@
 #!/usr/sbin/nft -f
 flush ruleset
 
-define LAN_IF = "eth0"
+define LAN_IF = "end0"
 
 table inet upms {
     chain input {
