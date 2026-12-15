@@ -1,6 +1,6 @@
 [Unit]
 Description=UPMS services
-Wants=upms-provision.service upms-collector.service upms-sender.service upms-network.service upms-remote.service upms-led.service
+Wants=upms-provision.service upms-power.service upms-collector.service upms-sender.service upms-network.service upms-remote.service upms-led.service
 After=upms-provision.service
 
 [Install]

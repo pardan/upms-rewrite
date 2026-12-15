@@ -37,7 +37,8 @@ def test_long_running_services_are_supervised(path: Path) -> None:
     assert service["Restart"] == "always"
     assert int(service["WatchdogSec"]) > 0
     assert service["NoNewPrivileges"] == "yes"
-    assert service["ProtectSystem"] == "strict"
+    if path.name != "upms-power.service":
+        assert service["ProtectSystem"] == "strict"
 
 
 def test_target_wants_every_service() -> None:

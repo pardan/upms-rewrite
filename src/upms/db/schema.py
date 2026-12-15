@@ -125,6 +125,16 @@ modem_status = Table(
     CheckConstraint("id = 1", name="single_row"),
 )
 
+power_status = Table(
+    "power_status",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=False),
+    Column("ts", Timestamp, nullable=False),
+    Column("dc_absent", Boolean, nullable=False),
+    Column("state", String(16), nullable=False),
+    CheckConstraint("id = 1", name="single_row"),
+)
+
 event_log = Table(
     "event_log",
     metadata,

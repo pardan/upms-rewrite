@@ -1,0 +1,24 @@
+[Unit]
+Description=UPMS 48 V monitor and safe state
+After=mariadb.service
+Wants=mariadb.service
+PartOf=upms.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+ExecStart=/opt/upms/current/venv/bin/python -m upms.services.power_main
+WatchdogSec=300
+User=root
+Restart=always
+RestartSec=5
+NotifyAccess=main
+Environment=PYTHONUNBUFFERED=1
+# No mount namespacing here: the remount of /data must reach the host.
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=upms.target

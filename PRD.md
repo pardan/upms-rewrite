@@ -45,7 +45,7 @@ Software UPMS di-rewrite dari C, PHP, dan shell script ke Python, berjalan di Or
 | F-01 | Baca BMS ZTT lewat RS485 Modbus RTU (`/dev/ttyS5`, 9600 8N1, address 1-3) | Tahap 3, wajib |
 | F-02 | Baca rectifier Huawei lewat SNMP v2c (`192.168.0.10` via alias `eth0:0 192.168.0.245`) | Tahap 3, wajib |
 | F-03 | Baca sensor suhu dan kelembapan lewat Modbus RTU (address 30) | Tahap 3, wajib |
-| F-04 | Baca digital input lewat GPIO: pintu (PC6), baterai dicuri (PC8), 48 V hilang (PH7) | Tahap 2, wajib |
+| F-04 | Baca digital input lewat GPIO: pintu (PC5), baterai dicuri (PC8), 48 V hilang (PH7) | Tahap 2, wajib |
 | F-05 | Interval polling dan daftar device diatur dari web | Tahap 3, wajib |
 | F-06 | Merek lain (BMS ZTE, Shoto, Sunwoda, Sacredsun, Narada, Exicom, Ritar, Matrix, ABC; rectifier ZTE, Delta, Megmeet) | Setelah perangkatnya tersedia |
 
