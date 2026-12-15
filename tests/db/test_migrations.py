@@ -1,5 +1,3 @@
-import os
-from collections.abc import Iterator
 from datetime import datetime
 
 import pytest
@@ -8,23 +6,8 @@ from alembic.migration import MigrationContext
 from sqlalchemy import Engine, Table, exc, insert, inspect, select
 
 from upms.db import schema
-from upms.db.engine import create_db_engine
 from upms.db.migrate import downgrade, upgrade
 from upms.db.settings import load_settings, save_setting, settings_changed_at
-
-DATABASE_URL = os.environ.get("UPMS_TEST_DATABASE_URL")
-
-pytestmark = pytest.mark.skipif(DATABASE_URL is None, reason="UPMS_TEST_DATABASE_URL not set")
-
-
-@pytest.fixture(scope="module")
-def engine() -> Iterator[Engine]:
-    assert DATABASE_URL is not None
-    engine = create_db_engine(DATABASE_URL)
-    downgrade(engine, "base")
-    upgrade(engine)
-    yield engine
-    engine.dispose()
 
 
 @pytest.fixture

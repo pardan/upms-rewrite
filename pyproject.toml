@@ -19,6 +19,10 @@ dependencies = [
     "gpiod>=2.2; sys_platform == 'linux'",
 ]
 
+[project.scripts]
+upms-migrate = "upms.db.migrate:cli"
+upms-sender = "upms.services.sender:main"
+
 [dependency-groups]
 dev = [
     "pytest>=8.3",
@@ -42,6 +46,9 @@ extend-exclude = ["legacy"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "N"]
 ignore = ["PLR2004"]
+
+[tool.ruff.lint.pylint]
+max-args = 7
 
 [tool.mypy]
 python_version = "3.11"

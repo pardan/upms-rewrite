@@ -36,7 +36,7 @@ Aturan untuk setiap task kode: lolos `ruff`, `mypy`, dan `pytest`; komentar semi
 | C-07 | Modul config | `src/upms/config.py` | Membaca `upms.toml`, `secrets.toml`, dan tabel `setting`; credential tidak pernah masuk log | C-06 | done |
 | C-08 | Kerangka service | Base loop, heartbeat systemd, logging | Service contoh di-restart systemd saat berhenti mengirim heartbeat | C-07 | doing |
 | C-09 | Unit systemd | `deploy/systemd/` | Semua service dengan `Restart=always`, `WatchdogSec`, opsi hardening | C-08 | todo |
-| C-10 | `upms-sender` | `src/upms/services/sender.py` | Outbox terkirim urut lewat MQTT TLS; gagal kirim tidak menghapus data; `link_status` terisi | C-08, S-10 | todo |
+| C-10 | `upms-sender` | `src/upms/services/sender.py` | Outbox terkirim urut lewat MQTT TLS; gagal kirim tidak menghapus data; `link_status` terisi | C-08, S-10 | doing |
 | C-11 | Klien modem HiLink | `src/upms/hw/modem.py` | Baca sinyal, operator, kuota; reboot lewat API; semua request ber-timeout | C-03 | todo |
 | C-12 | Relay dan USB reset | `src/upms/hw/relay.py`, `src/upms/hw/usb.py` | Relay PC11 lewat libgpiod; USB reset lewat sysfs | S-06 | todo |
 | C-13 | `upms-network` | `src/upms/services/network.py` | Reset bertahap API, USB, relay dengan batas dan jeda; tercatat di `event_log` | C-10, C-11, C-12 | todo |
@@ -110,4 +110,5 @@ Aturan untuk setiap task kode: lolos `ruff`, `mypy`, dan `pytest`; komentar semi
 | C-08 | Base loop, heartbeat (`WATCHDOG=1`), logging ke stdout selesai. Uji restart oleh systemd menunggu Orange Pi (S-06) |
 | S-10 | `docs/payload-nms.md` selesai dari source. Contoh payload masih rekonstruksi dari kode; perlu payload tertangkap dari test bench, dan status TLS port 8883 belum pasti (kode lama tanpa opsi TLS) |
 | C-06 | `db/schema.py` (SQLAlchemy Core) dan `migrations/versions/0001_initial_schema.py`. Diuji di MariaDB 11.8 (Docker, `deploy/dev/compose.yaml`): migrasi cocok dengan schema, downgrade bersih, CHECK dan FK menolak data salah. Versi MariaDB di Orange Pi OS dicek lagi di S-06. Kolom `modem_status` jadi `signal_dbm` dan `data_used_bytes` (`signal` reserved word di MariaDB) |
+| C-10 | `services/sender.py`, `mqtt.py`, `db/outbox.py`. Outbox dikirim urut `id` dengan QoS 1 (software lama QoS 0) dan dianggap terkirim setelah PUBACK; gagal kirim hanya menambah `attempts` dan berhenti di pesan itu supaya urutan tetap; `link_status` diisi setiap tick; pesan terkirim dihapus setelah `retention_days` (default 30). Diuji dengan MariaDB dan Mosquitto lokal (`deploy/dev/compose.yaml`). Sisa: uji TLS ke broker NMS (kode lama tanpa TLS, lihat `docs/payload-nms.md`), dan apakah broker NMS menerima QoS 1 |
 | D-01 | `Reading`, `Driver`, `SerialLink` (timeout dan batas panjang frame), `open_link` per siklus |

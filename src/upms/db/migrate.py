@@ -52,5 +52,9 @@ def main(argv: list[str]) -> None:
         engine.dispose()
 
 
-if __name__ == "__main__":
+def cli() -> None:
     main(sys.argv[1:])
+
+
+if __name__ == "__main__":
+    cli()

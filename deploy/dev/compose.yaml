@@ -9,3 +9,14 @@ services:
       MARIADB_DATABASE: upms_test
       MARIADB_USER: upms
       MARIADB_PASSWORD: test-upms
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: upms-test-mosquitto
+    ports:
+      - "127.0.0.1:1884:1883"
+    command: >
+      sh -c "mosquitto_passwd -b -c /tmp/passwd upms test-mqtt && chown mosquitto /tmp/passwd &&
+             exec mosquitto -c /mosquitto/config-src/mosquitto.conf"
+    volumes:
+      - ./mosquitto:/mosquitto/config-src:ro
