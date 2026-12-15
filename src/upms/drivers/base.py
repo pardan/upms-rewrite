@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Protocol
+from typing import Any, Protocol
 
-Value = float | int | str | bool | None
+Value = float | int | str | bool | None | list[Any] | dict[str, Any]
 
 
 class DriverError(Exception):
