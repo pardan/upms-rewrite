@@ -176,6 +176,7 @@ user = Table(
     Column("id", Integer, primary_key=True),
     Column("username", String(64), nullable=False, unique=True),
     Column("password_hash", String(255), nullable=False),
+    Column("must_change_password", Boolean, nullable=False, default=False),
     Column("role", String(16), nullable=False),
     Column("enabled", Boolean, nullable=False, default=True),
     CheckConstraint(_one_of("role", USER_ROLES), name="role"),

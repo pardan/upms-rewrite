@@ -79,6 +79,7 @@ class AppConfig:
     gpio: GpioConfig
     remote: RemoteConfig
     web_secret: Secret | None = None
+    initial_admin_password: str = "admin"
 
 
 def load_config(
@@ -100,6 +101,7 @@ def load_config(
         gpio=_gpio(_section(config, "gpio")),
         remote=_remote(_section(config, "remote"), _section(secrets, "remote")),
         web_secret=_web_secret(secrets),
+        initial_admin_password=_get(config.get("web", {}), "initial_admin_password", str, "admin"),
     )
 
 

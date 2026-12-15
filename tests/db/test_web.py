@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, delete, insert, select
+from sqlalchemy import Engine, delete, insert, select, update
 
 from upms.db.schema import (
     alarm,
@@ -363,3 +363,72 @@ def test_login_page_has_no_alert_until_failure(web: TestClient) -> None:
     assert 'role="alert"' not in web.get("/login").text
     failed = web.post("/login", data={"username": "admin", "password": "wrong"}).text
     assert "Username atau password salah" in failed
+
+
+def test_initial_password_must_be_changed(web: TestClient, engine: Engine) -> None:
+    with engine.begin() as connection:
+        connection.execute(
+            update(user).where(user.c.username == "viewer").values(must_change_password=True)
+        )
+    web.post("/login", data={"username": "viewer", "password": "viewer-pass"})
+
+    first = web.get("/", follow_redirects=False)
+    assert first.headers["location"] == "/password"
+    page = web.get("/password").text
+    assert "Password awal wajib diganti" in page
+    csrf = re.search(r'name="csrf" value="([0-9a-f]+)"', page)
+    assert csrf
+
+    same = web.post(
+        "/password",
+        data={
+            "csrf": csrf.group(1),
+            "current": "viewer-pass",
+            "new": "viewer-pass",
+            "confirm": "viewer-pass",
+        },
+    )
+    assert "Harus beda dari password sekarang" in same.text
+    wrong = web.post(
+        "/password",
+        data={"csrf": csrf.group(1), "current": "nope", "new": "new-viewer-pass", "confirm": "x"},
+    )
+    assert "Password sekarang salah" in wrong.text
+    assert "Tidak sama dengan password baru" in wrong.text
+
+    done = web.post(
+        "/password",
+        data={
+            "csrf": csrf.group(1),
+            "current": "viewer-pass",
+            "new": "new-viewer-pass",
+            "confirm": "new-viewer-pass",
+        },
+        follow_redirects=False,
+    )
+    assert done.headers["location"] == "/?saved=password"
+    assert web.get("/").status_code == 200
+    with engine.connect() as connection:
+        assert (
+            connection.execute(
+                select(user.c.must_change_password).where(user.c.username == "viewer")
+            ).scalar_one()
+            is False
+        )
+
+
+def test_admin_created_user_must_change_password(web: TestClient, engine: Engine) -> None:
+    csrf = login(web, "admin")
+
+    web.post(
+        "/users",
+        data={"csrf": csrf, "username": "tech", "password": "long-enough", "role": "operator"},
+    )
+
+    with engine.connect() as connection:
+        assert (
+            connection.execute(
+                select(user.c.must_change_password).where(user.c.username == "tech")
+            ).scalar_one()
+            is True
+        )

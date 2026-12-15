@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% from "macros.html" import refresh_failed %}
+{% from "macros.html" import refresh_failed, saved_notice %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <h1>Dashboard</h1>
+{{ saved_notice(saved) }}
 <div data-refresh-url="/fragments/dashboard" data-refresh-seconds="10">
   {% include "partials/dashboard_body.html" %}
 </div>

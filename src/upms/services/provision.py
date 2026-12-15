@@ -1,8 +1,6 @@
 from __future__ import annotations
 
 import logging
-import os
-import secrets
 import subprocess
 import tomllib
 from collections.abc import Callable, Sequence
@@ -23,7 +21,7 @@ from upms.service import configure_logging
 
 SERVICE = "upms-provision"
 ADMIN_USERNAME = "admin"
-PASSWORD_BYTES = 12
+DEFAULT_INITIAL_PASSWORD = "admin"
 
 log = logging.getLogger(SERVICE)
 
@@ -36,7 +34,6 @@ class ProvisionError(Exception):
 class ProvisionPaths:
     request: Path = Path("/data/etc/provision.toml")
     hostname: Path = Path("/data/etc/hostname")
-    credentials: Path = Path("/data/etc/initial-credentials.txt")
     ssh_host_key: Path = Path("/data/etc/ssh/ssh_host_ed25519_key")
 
 
@@ -55,13 +52,13 @@ class Provisioner:
         paths: ProvisionPaths | None = None,
         run: Callable[[Sequence[str]], None] = run_command,
         now: Callable[[], datetime] = utcnow,
-        new_password: Callable[[], str] = lambda: secrets.token_urlsafe(PASSWORD_BYTES),
+        initial_password: str = DEFAULT_INITIAL_PASSWORD,
     ) -> None:
         self._engine = engine
         self._paths = paths or ProvisionPaths()
         self._run = run
         self._now = now
-        self._new_password = new_password
+        self._initial_password = initial_password
 
     def provision(self) -> list[str]:
         done: list[str] = []
@@ -111,14 +108,16 @@ class Provisioner:
         ).first()
         if exists:
             return False
-        password = self._new_password()
-        password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+        password_hash = bcrypt.hashpw(self._initial_password.encode(), bcrypt.gensalt()).decode()
         connection.execute(
             insert(user).values(
-                username=ADMIN_USERNAME, password_hash=password_hash, role="admin", enabled=True
+                username=ADMIN_USERNAME,
+                password_hash=password_hash,
+                role="admin",
+                enabled=True,
+                must_change_password=True,
             )
         )
-        _write_private(self._paths.credentials, f"{ADMIN_USERNAME} {password}\n")
         return True
 
     def _apply_hostname(self, hostname: str, done: list[str]) -> None:
@@ -138,18 +137,12 @@ class Provisioner:
         return True
 
 
-def _write_private(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(descriptor, "w", encoding="utf-8") as file:
-        file.write(text)
-
-
 def main() -> None:
     configure_logging()
-    engine = create_db_engine(database_url(load_config(service="provision").database))
+    config = load_config(service="provision")
+    engine = create_db_engine(database_url(config.database))
     try:
-        steps = Provisioner(engine).provision()
+        steps = Provisioner(engine, initial_password=config.initial_admin_password).provision()
         log.info("provisioned: %s", ", ".join(steps) or "nothing to do")
     finally:
         engine.dispose()

@@ -10,8 +10,14 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import Engine, exc, select
 
 from upms.db.schema import utcnow
-from upms.web.core import HERE, ForbiddenError, LoginRequiredError, Web
-from upms.web.routes import admin, auth, config, pages
+from upms.web.core import (
+    HERE,
+    ForbiddenError,
+    LoginRequiredError,
+    PasswordChangeRequiredError,
+    Web,
+)
+from upms.web.routes import account, admin, auth, config, pages
 from upms.web.system import SystemInfo
 
 SECURITY_HEADERS = {
@@ -51,6 +57,14 @@ def create_app(
             return Response(status_code=401)
         return RedirectResponse("/login", status_code=303)
 
+    @app.exception_handler(PasswordChangeRequiredError)
+    async def password_change_required(
+        request: Request, _error: PasswordChangeRequiredError
+    ) -> Response:
+        if request.headers.get("X-Fragment"):
+            return Response(status_code=401)
+        return RedirectResponse("/password", status_code=303)
+
     @app.exception_handler(ForbiddenError)
     async def forbidden(_request: Request, _error: ForbiddenError) -> Response:
         return HTMLResponse("Tidak diizinkan", status_code=403)
@@ -64,7 +78,7 @@ def create_app(
             return JSONResponse({"database": "down"}, status_code=503)
         return JSONResponse({"database": "ok"})
 
-    for module in (auth, pages, config, admin):
+    for module in (auth, account, pages, config, admin):
         module.register(app, web)
     return app
 

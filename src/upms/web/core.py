@@ -20,6 +20,7 @@ from upms.web.system import SystemInfo
 
 HERE = Path(__file__).parent
 SESSION_COOKIE = "upms_session"
+PASSWORD_PATHS = ("/password", "/logout")
 NAV = (
     ("/", "Dashboard", "viewer"),
     ("/bms", "BMS", "viewer"),
@@ -39,6 +40,10 @@ class LoginRequiredError(Exception):
 
 
 class ForbiddenError(Exception):
+    pass
+
+
+class PasswordChangeRequiredError(Exception):
     pass
 
 
@@ -95,6 +100,8 @@ class Web:
         if row is None:
             raise LoginRequiredError
         ctx = Context(row, session, self.signer)
+        if row.must_change_password and request.url.path not in PASSWORD_PATHS:
+            raise PasswordChangeRequiredError
         if not ctx.allows(minimum):
             raise ForbiddenError
         return ctx

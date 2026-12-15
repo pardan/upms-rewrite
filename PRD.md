@@ -107,7 +107,7 @@ Software UPMS di-rewrite dari C, PHP, dan shell script ke Python, berjalan di Or
 | ID | Kebutuhan |
 | --- | --- |
 | F-70 | LED status: running dan alarm (pengganti `blink_led`) |
-| F-71 | Provisioning sekali jalan: hostname, serial number, password unik, key SSH (pengganti `check_hostname`) |
+| F-71 | Provisioning sekali jalan: hostname, serial number, user admin web dengan password awal yang wajib diganti, SSH host key (pengganti `check_hostname`) |
 | F-72 | Migrasi config dan data dari MariaDB 10.5 lama lewat script satu kali |
 
 ## 7. Kebutuhan non-fungsional
@@ -120,7 +120,7 @@ Software UPMS di-rewrite dari C, PHP, dan shell script ke Python, berjalan di Or
 | N-04 | Semua koneksi keluar punya timeout; tidak ada loop tanpa batas |
 | N-05 | Tidak ada perintah shell yang dibangun dari input pengguna |
 | N-06 | Web tanpa sudo; aksi hardware lewat service dengan permission terbatas |
-| N-07 | Password unik per perangkat (bcrypt), SSH hanya dengan key, root login mati, firewall nftables |
+| N-07 | Password web bcrypt, password awal sama untuk semua unit dan wajib diganti saat login pertama; SSH root dan password login tetap diizinkan (keputusan 15 Des 2026) dengan batas percobaan; firewall nftables |
 | N-08 | Log persisten dengan batas ukuran, tetap ada setelah reboot |
 | N-09 | Clean code: komentar seminimal mungkin, nama dan struktur yang menjelaskan maksud |
 | N-10 | Driver bisa diuji di laptop dengan data recording dari test bench |

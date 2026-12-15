@@ -18,7 +18,13 @@ def register(app: FastAPI, web: Web) -> None:
     @app.get("/")
     def dashboard(request: Request) -> HTMLResponse:
         ctx = web.context(request)
-        return web.render(request, "pages/dashboard.html", ctx, data=dashboard_data(web))
+        return web.render(
+            request,
+            "pages/dashboard.html",
+            ctx,
+            data=dashboard_data(web),
+            saved=request.query_params.get("saved"),
+        )
 
     @app.get("/fragments/dashboard")
     def dashboard_fragment(request: Request) -> HTMLResponse:

@@ -18,7 +18,7 @@ Buka http://127.0.0.1:8000. Database `upms_dev` di container dibuat ulang isinya
 | `operator` | `operator-pass` | operator |
 | `viewer` | `viewer-pass` | viewer |
 
-Akun ini hanya ada di database dev lokal. Di perangkat, akun `admin` dibuat `upms-provision` dengan password acak.
+Akun ini hanya ada di database dev lokal. Di perangkat, akun `admin` dibuat `upms-provision` dengan password awal dari `upms.toml` dan wajib diganti saat login pertama.
 
 ## Menjalankan test
 

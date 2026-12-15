@@ -59,7 +59,7 @@ Versi library dikunci di lockfile dan dipilih di tahap Setup setelah diuji di Or
 | `upms-remote` | upms | Terima perintah DMT, jalankan frpc sesuai durasi | `command`, `event_log` |
 | `upms-led` | upms | LED running dan alarm | tidak ada |
 | `upms-web` | upms | Web lokal port 80 (`CAP_NET_BIND_SERVICE`) | `setting`, `device`, `user`, `command` |
-| `upms-provision` | root, oneshot | Hostname, serial number, password unik, key SSH | `setting` |
+| `upms-provision` | root, oneshot | Hostname, serial number, admin web dengan password awal, SSH host key | `setting`, `user` |
 
 Hanya `upms-network`, `upms-power`, dan `upms-provision` berjalan sebagai root; ketiganya tidak membuka port dan hanya menerima perintah dari tabel `command`.
 
@@ -150,8 +150,8 @@ Status online diambil dari `link_status` yang diisi `upms-sender`. Kegagalan kir
 
 ## 10. Security
 
-- SSH hanya dengan key, root login mati, password login mati.
-- Password web bcrypt; password unik per perangkat dibuat `upms-provision`.
+- SSH: root login dan password login diizinkan (keputusan pengguna 15 Des 2026); `MaxAuthTries 3` dan rate limit nftables. Password root di image tidak boleh default pabrik.
+- Password web bcrypt; admin dibuat `upms-provision` dengan password awal dari `upms.toml` dan wajib diganti saat login pertama.
 - nftables: hanya port yang dipakai (80 dan 22 dari LAN; keluar ke NMS, DMT, frp server, NTP).
 - Tidak ada sudo untuk user aplikasi.
 - Service dikunci dengan opsi systemd seperti `ProtectSystem`, `NoNewPrivileges`, dan `PrivateTmp` sesuai kebutuhan masing-masing.

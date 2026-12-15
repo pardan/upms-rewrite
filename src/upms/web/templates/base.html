@@ -30,6 +30,7 @@
     <span class="clock" data-clock="{{ time.iso(header.now) }}">{{ time.clock(header.now) }}</span>
     <button type="button" class="btn" data-theme-toggle aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">{{ "Tema terang" if theme == "dark" else "Tema gelap" }}</button>
     <span class="user-name">{{ ctx.user.username }}</span>
+    <a class="btn" href="/password">Ganti password</a>
     <form method="post" action="/logout" class="inline">{{ csrf(ctx) }}<button type="submit" class="btn">Keluar</button></form>
   </div>
 </header>
@@ -42,6 +43,7 @@
     </ul>
     <div class="sidebar-extra">
       <button type="button" class="btn" data-theme-toggle aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">{{ "Tema terang" if theme == "dark" else "Tema gelap" }}</button>
+      <a class="btn" href="/password">Ganti password</a>
       <form method="post" action="/logout" class="inline">{{ csrf(ctx) }}<button type="submit" class="btn">Keluar {{ ctx.user.username }}</button></form>
     </div>
   </nav>

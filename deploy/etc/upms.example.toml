@@ -34,3 +34,6 @@ di_mains = 231
 [remote]
 server_host = "103.82.242.39"
 server_port = 40000
+
+[web]
+initial_admin_password = "admin"

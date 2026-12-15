@@ -79,7 +79,7 @@ Versi 0.1, 15 Desember 2026. Urutan kerja dari PRD.md dan ARCHITECTURE.md. Tahap
 | Keputusan | Diputuskan di |
 | --- | --- |
 | Versi Orange Pi OS dan Python | Tahap 1 |
-| Strategi power final: safe state (rencana di dokumen ini) atau shutdown dengan power manager di revisi board. Deck action plan masih menulis shutdown rapi | Sebelum Tahap 2 |
+| Strategi power final: safe state (dipakai sementara sejak 15 Des 2026) atau shutdown dengan power manager di revisi board | Setelah uji ATmega dan power-on (S-12, S-13) |
 | Mekanisme update ke unit di site | Setelah Tahap 5 |
 | Watchdog eksternal | Tahap 5 |
 | Merek tambahan: kode ditulis dari source lama (D-10..D-21), selesai setelah diuji dengan perangkatnya | Sesuai ketersediaan perangkat |

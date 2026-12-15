@@ -64,6 +64,7 @@ def register_users(app: FastAPI, web: Web) -> None:
                     password_hash=hash_password(password),
                     role=role,
                     enabled=True,
+                    must_change_password=True,
                 )
             )
         return redirect("/users", "user")
@@ -82,6 +83,7 @@ def register_users(app: FastAPI, web: Web) -> None:
         values: dict[str, Any] = {"role": role, "enabled": enabled}
         if password:
             values["password_hash"] = hash_password(password)
+            values["must_change_password"] = True
         with web.engine.begin() as connection:
             connection.execute(update(user).where(user.c.id == user_id).values(**values))
         return redirect("/users", "user")
