@@ -166,7 +166,7 @@ Alasan: kabinet dan panel perangkat bersudut tegas; radius kecil dan garis tipis
 - Threshold sebagai garis putus-putus berlabel; titik alarm ditandai bentuk kotak, tidak hanya warna.
 - Lebih dari 1.000 titik: render canvas dengan downsampling.
 - Selalu ada tabel data di bawah grafik sebagai fallback yang bisa dibaca keyboard dan screen reader.
-- Library chart di-host lokal; pilihan final di Tahap 4 (kandidat: Chart.js).
+- Grafik SVG dibuat di server (downsampling min/max sampai 600 titik), tanpa library chart.
 
 ## 12. Halaman
 
@@ -180,7 +180,7 @@ Alasan: kabinet dan panel perangkat bersudut tegas; radius kecil dan garis tipis
 | Alarm | Tabel alarm aktif dan riwayat, filter waktu dan device |
 | Data log | Grafik tren, tabel data, filter waktu dan device, `Export CSV` |
 | Event log | Tabel event (reboot, reset modem, remote, safe state) dengan waktu dan alasan |
-| Config | Tabs: Network, MQTT, Device, Site, Waktu, Remote, Threshold |
+| Config | Tabs: MQTT, Network, Site, Threshold, Device (Waktu dan Remote tidak dibuat karena belum ada setting yang bisa diubah dari web untuk keduanya) |
 | User | Tabel user, tambah dan ubah user, role |
 | System | Status service, versi software, `Reboot perangkat`, status remote dengan `Buka remote 30 menit` dan `Tutup remote` |
 

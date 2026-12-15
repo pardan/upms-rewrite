@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, error, saved_notice, status %}
+{% block title %}User{% endblock %}
+{% set role_labels = {"admin": "Admin", "operator": "Operator", "viewer": "Viewer"} %}
+{% block content %}
+<h1>User</h1>
+{{ saved_notice(saved) }}
+<section class="panel" aria-labelledby="user-list">
+  <h2 id="user-list">Daftar user</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Aktif</th><th scope="col">Password baru</th><th scope="col">Action</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td class="mono">{{ u.username }}</td>
+          <td>
+            <select form="user-{{ u.id }}" name="role" aria-label="Role {{ u.username }}">
+              {% for r in roles %}<option value="{{ r }}"{% if r == u.role %} selected{% endif %}>{{ role_labels[r] }}</option>{% endfor %}
+            </select>
+          </td>
+          <td><input type="checkbox" form="user-{{ u.id }}" name="enabled" aria-label="Aktif {{ u.username }}"{% if u.enabled %} checked{% endif %}></td>
+          <td><input type="password" form="user-{{ u.id }}" name="password" autocomplete="new-password" aria-label="Password baru {{ u.username }}" minlength="8"></td>
+          <td><form id="user-{{ u.id }}" method="post" action="/users/{{ u.id }}" class="inline">{{ csrf(ctx) }}<button type="submit" class="btn">Simpan {{ u.username }}</button></form></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="panel space-top" aria-labelledby="add-user">
+  <h2 id="add-user">Tambah user</h2>
+  <form method="post" action="/users" novalidate>
+    {{ csrf(ctx) }}
+    <div class="form-grid">
+      <div class="field">
+        <label for="new-username">Username</label>
+        <input id="new-username" name="username" class="mono" autocomplete="off" value="{{ new_values.get('username', '') }}"{% if errors.username %} aria-invalid="true" aria-describedby="username-error"{% endif %}>
+        {{ error("username-error", errors.username) }}
+      </div>
+      <div class="field">
+        <label for="new-password">Password</label>
+        <input id="new-password" name="password" type="password" autocomplete="new-password"{% if errors.password %} aria-invalid="true" aria-describedby="password-error"{% endif %}>
+        {{ error("password-error", errors.password) }}
+      </div>
+      <div class="field">
+        <label for="new-role">Role</label>
+        <select id="new-role" name="role">
+          {% for r in roles %}<option value="{{ r }}"{% if new_values.get("role", "viewer") == r %} selected{% endif %}>{{ role_labels[r] }}</option>{% endfor %}
+        </select>
+        {{ error("role-error", errors.role) }}
+      </div>
+    </div>
+    <div class="actions space-top"><button type="submit" class="btn btn-primary">Tambah user</button></div>
+  </form>
+</section>
+{% endblock %}

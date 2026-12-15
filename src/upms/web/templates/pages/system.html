@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, saved_notice, status, empty %}
+{% block title %}System{% endblock %}
+{% block content %}
+<h1>System</h1>
+{{ saved_notice(saved) }}
+{% set editable = ctx.allows("operator") %}
+<div class="grid">
+  <section class="panel span-6" aria-labelledby="services">
+    <div class="panel-head"><h2 id="services">Service</h2><span class="muted">Versi <span class="mono">{{ version }}</span></span></div>
+    <div class="table-wrap"><table>
+      <tbody>
+      {% for label, state in services %}
+        <tr><th scope="row">{{ label }}</th><td>{% if state == "active" %}{{ status("ok", "Active") }}{% elif state == "unknown" %}{{ status("none", "Tidak ada data") }}{% else %}{{ status("alarm", state|capitalize) }}{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <section class="panel span-6" aria-labelledby="remote">
+    <div class="panel-head">
+      <h2 id="remote">Remote</h2>
+      {% if remote_until %}<span class="remote-flag">Aktif sampai {{ time.clock(remote_until) }}</span>{% else %}{{ status("none", "Tertutup") }}{% endif %}
+    </div>
+    {% if editable %}
+    <div class="actions">
+      <form method="post" action="/system/remote/open" class="inline">{{ csrf(ctx) }}<button type="submit" class="btn btn-primary">Buka remote {{ remote_minutes }} menit</button></form>
+      <form method="post" action="/system/remote/close" class="inline">{{ csrf(ctx) }}<button type="submit" class="btn">Tutup remote</button></form>
+    </div>
+    {% endif %}
+    {% if editable %}
+    <h2 class="space-top">Perangkat</h2>
+    <button type="button" class="btn btn-danger" data-dialog-open="reboot-dialog">Reboot perangkat</button>
+    <dialog id="reboot-dialog" aria-labelledby="reboot-title">
+      <h2 id="reboot-title">Reboot perangkat {{ header.site_name }}?</h2>
+      <form method="post" action="/system/reboot" class="actions">{{ csrf(ctx) }}
+        <button type="button" class="btn" data-dialog-close>Batal</button>
+        <button type="submit" class="btn btn-danger">Reboot perangkat</button>
+      </form>
+    </dialog>
+    {% endif %}
+  </section>
+  <section class="panel span-12" aria-labelledby="recent">
+    <div class="panel-head"><h2 id="recent">Event terakhir</h2><a class="btn" href="/events">Lihat event log</a></div>
+    {% if recent %}
+    <div class="table-wrap"><table>
+      <tbody>
+      {% for e in recent %}<tr><td class="mono">{{ time.stamp(e.ts) }}</td><td>{{ labels.get(e.event, e.event) }}</td><td class="mono">{{ e.service }}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}{{ empty() }}{% endif %}
+  </section>
+</div>
+{% endblock %}

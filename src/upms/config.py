@@ -78,6 +78,7 @@ class AppConfig:
     dmt: MqttConfig
     gpio: GpioConfig
     remote: RemoteConfig
+    web_secret: Secret | None = None
 
 
 def load_config(
@@ -98,7 +99,14 @@ def load_config(
         dmt=_mqtt(_section(config, "dmt"), _section(secrets, "dmt")),
         gpio=_gpio(_section(config, "gpio")),
         remote=_remote(_section(config, "remote"), _section(secrets, "remote")),
+        web_secret=_web_secret(secrets),
     )
+
+
+def _web_secret(secrets: dict[str, Any]) -> Secret | None:
+    web = secrets.get("web")
+    value = web.get("session_secret") if isinstance(web, dict) else None
+    return Secret(value) if isinstance(value, str) and value else None
 
 
 def _read_toml(path: Path) -> dict[str, Any]:

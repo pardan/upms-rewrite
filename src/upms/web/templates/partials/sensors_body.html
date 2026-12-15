@@ -1,0 +1,34 @@
+{% from "macros.html" import status, readout, empty, refresh_failed %}
+{% set sensors = devices | selectattr("kind", "equalto", "sensor") | list %}
+{% set inputs = devices | selectattr("kind", "equalto", "di") | list %}
+{% if not devices %}{{ empty() }}{% endif %}
+<div class="grid">
+{% for s in sensors %}
+  <section class="panel span-6" aria-labelledby="sensor-{{ s.id }}">
+    <div class="panel-head">
+      <h2 id="sensor-{{ s.id }}">Sensor {{ s.brand }} <span class="muted">alamat {{ s.address }}</span></h2>
+      {% if not s.enabled %}{{ status("none", "Disable") }}{% elif s.responding %}{{ status("ok", "Normal") }}{% else %}{{ status("alarm", "Tidak merespons") }}{% endif %}
+    </div>
+    {% if s.ts %}
+    <div class="readouts">
+      {{ readout("temp-%d"|format(s.id), "Suhu", number(s.data.temp_c, 1), "°C", stale=s.stale, last=time.clock(s.ts)) }}
+      {{ readout("hum-%d"|format(s.id), "Kelembapan", number(s.data.hum_pct, 1), "%", stale=s.stale, last=time.clock(s.ts)) }}
+    </div>
+    {% else %}{{ empty("Tidak merespons") }}{% endif %}
+  </section>
+{% endfor %}
+{% for i in inputs %}
+  <section class="panel span-6" aria-labelledby="di-{{ i.id }}">
+    <div class="panel-head"><h2 id="di-{{ i.id }}">Digital input</h2></div>
+    <div class="table-wrap"><table>
+      <tbody>
+        <tr><th scope="row">Pintu kabinet</th><td>{% if not i.ts %}{{ status("none", "Tidak ada data") }}{% elif i.data.door_alarm %}{{ status("alarm", "Terbuka") }}{% else %}{{ status("ok", "Tertutup") }}{% endif %}</td></tr>
+        <tr><th scope="row">Baterai dicuri</th><td>{% if not i.ts %}{{ status("none", "Tidak ada data") }}{% elif i.data.batt_stolen_alarm %}{{ status("alarm", "Alarm") }}{% else %}{{ status("ok", "Normal") }}{% endif %}</td></tr>
+        <tr><th scope="row">48 V</th><td>{% if dc_absent is none %}{{ status("none", "Tidak ada data") }}{% elif dc_absent %}{{ status("alarm", "Hilang") }}{% else %}{{ status("ok", "Normal") }}{% endif %}</td></tr>
+        {% if power_state == "safe" %}<tr><th scope="row">Power</th><td>{{ status("warn", "Safe state") }}</td></tr>{% endif %}
+      </tbody>
+    </table></div>
+  </section>
+{% endfor %}
+</div>
+{{ refresh_failed() }}

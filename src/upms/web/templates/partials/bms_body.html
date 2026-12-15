@@ -1,0 +1,54 @@
+{% from "macros.html" import status, readout, empty, refresh_failed %}
+{% if not devices %}{{ empty() }}{% endif %}
+<div class="stack">
+{% for pack in devices %}
+  {% set d = pack.data %}
+  <section class="panel" aria-labelledby="pack-{{ pack.id }}">
+    <div class="panel-head">
+      <h2 id="pack-{{ pack.id }}">Pack {{ pack.address or pack.id }} <span class="muted">{{ pack.brand }}</span></h2>
+      {% if not pack.enabled %}{{ status("none", "Disable") }}
+      {% elif pack.responding %}{{ status("ok", "Komunikasi normal") }}
+      {% else %}{{ status("alarm", "Tidak merespons") }}{% endif %}
+    </div>
+    {% if pack.ts %}
+    {% set stale = pack.stale %}
+    {% set last = time.clock(pack.ts) %}
+    <div class="readouts">
+      {{ readout("volt-%d"|format(pack.id), "Tegangan pack", number(d.volt, 2), "V", stale=stale, last=last) }}
+      {{ readout("curr-%d"|format(pack.id), "Arus pack", number(d.curr, 2), "A", stale=stale, last=last) }}
+      {{ readout("soc-%d"|format(pack.id), "SOC", number(d.soc, 0), "%", stale=stale, last=last) }}
+      {{ readout("soh-%d"|format(pack.id), "SOH", number(d.soh, 0), "%", stale=stale, last=last) }}
+      {{ readout("rem-%d"|format(pack.id), "Sisa kapasitas", number((d.rem_capacity_mah or 0) / 1000, 1), "Ah", stale=stale, last=last) }}
+      {{ readout("amb-%d"|format(pack.id), "Suhu ambient", number(d.amb_temp, 1), "°C", stale=stale, last=last) }}
+      {{ readout("mos-%d"|format(pack.id), "Suhu MOS", number(d.mos_temp, 1), "°C", stale=stale, last=last) }}
+    </div>
+    <div class="grid space-top">
+      <div class="span-6 table-wrap">
+        <table>
+          <caption class="visually-hidden">Tegangan sel pack {{ pack.address }}</caption>
+          <thead><tr><th scope="col">Sel</th><th scope="col" class="num">Tegangan (V)</th></tr></thead>
+          <tbody>
+          {% for v in (d.cell_volts or "").split(",") if v %}
+            <tr><td>{{ loop.index }}</td><td class="num">{{ v }}</td></tr>
+          {% else %}<tr><td colspan="2">Tidak ada data</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="span-6 table-wrap">
+        <table>
+          <caption class="visually-hidden">Suhu sel pack {{ pack.address }}</caption>
+          <thead><tr><th scope="col">Sensor</th><th scope="col" class="num">Suhu (°C)</th></tr></thead>
+          <tbody>
+          {% for t in (d.cell_temps or "").split(",") if t %}
+            <tr><td>{{ loop.index }}</td><td class="num">{{ t }}</td></tr>
+          {% else %}<tr><td colspan="2">Tidak ada data</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="muted">SN <span class="mono">{{ d.sn or "-" }}</span></p>
+    {% else %}{{ empty("Tidak merespons") }}{% endif %}
+  </section>
+{% endfor %}
+</div>
+{{ refresh_failed() }}

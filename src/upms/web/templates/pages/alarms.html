@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "macros.html" import status, empty %}
+{% block title %}Alarm{% endblock %}
+{% macro alarm_rows(rows, show_end) %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">Status</th><th scope="col">Alarm</th><th scope="col">Device</th><th scope="col">Mulai</th>{% if show_end %}<th scope="col">Selesai</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for a in rows %}
+      <tr>
+        <td>{% if a.ended_at %}{{ status("ok", "Selesai") }}{% elif a.level == "minor" %}{{ status("warn", "Warning") }}{% else %}{{ status("alarm", "Alarm") }}{% endif %}</td>
+        <td>{{ ALARM_LABELS.get(a.code, a.code) }}</td>
+        <td>{{ a.device_label }}</td>
+        <td class="mono">{{ time.stamp(a.started_at) }}</td>
+        {% if show_end %}<td class="mono">{{ time.stamp(a.ended_at) }}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+{% block content %}
+<h1>Alarm</h1>
+<div class="stack">
+  <section class="panel" aria-labelledby="active">
+    <h2 id="active">Alarm aktif</h2>
+    {% if active %}{{ alarm_rows(active, False) }}{% else %}{{ empty("Tidak ada alarm aktif") }}{% endif %}
+  </section>
+  <section class="panel" aria-labelledby="history">
+    <h2 id="history">Riwayat</h2>
+    <form method="get" action="/alarms" class="filters">
+      <div class="field"><label for="from">Dari</label><input id="from" name="from" type="date" value="{{ since }}"></div>
+      <div class="field"><label for="to">Sampai</label><input id="to" name="to" type="date" value="{{ until }}"></div>
+      <div class="field">
+        <label for="device">Device</label>
+        <select id="device" name="device">
+          <option value="">Semua device</option>
+          {% for d in devices %}<option value="{{ d.id }}"{% if d.id == device_id %} selected{% endif %}>{{ d.label }}</option>{% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Tampilkan riwayat</button>
+    </form>
+    {% if history %}{{ alarm_rows(history, True) }}{% else %}{{ empty() }}{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -38,7 +38,7 @@ Semua service hanya berkomunikasi lewat MariaDB. Tidak ada file di `/dev/shm`, t
 | GPIO | libgpiod (Python binding `gpiod`) |
 | MQTT | paho-mqtt dengan TLS |
 | HTTP client | httpx (API modem, endpoint DMT) |
-| Web | FastAPI, Uvicorn, Jinja2, HTMX; asset lokal tanpa CDN |
+| Web | FastAPI, Uvicorn, Jinja2, JavaScript kecil sendiri untuk refresh fragment; asset lokal tanpa CDN |
 | Password | bcrypt |
 | Remote access | frpc (binary resmi frp) dengan token dan TLS |
 | Waktu | RTC DS3231 di i2c-3, chrony |
@@ -142,7 +142,7 @@ Status online diambil dari `link_status` yang diisi `upms-sender`. Kegagalan kir
 
 ## 9. Web
 
-- Server-rendered dengan Jinja2; update realtime lewat HTMX polling ke endpoint fragment.
+- Server-rendered dengan Jinja2; update realtime lewat polling endpoint fragment dengan JavaScript kecil sendiri (`static/js/app.js`), tanpa HTMX.
 - Tidak ada teks penjelasan di UI: hanya label, nilai, satuan, status, dan tombol action.
 - Semua input divalidasi dengan model Pydantic; tidak ada perintah shell dari web.
 - Session cookie `HttpOnly` dan `SameSite=Strict`, proteksi CSRF untuk form.

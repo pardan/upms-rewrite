@@ -1,0 +1,82 @@
+{% from "macros.html" import status, readout, empty, refresh_failed %}
+{% set r = data.readouts %}
+{% set rect = r.rectifier %}
+{% set sensor = r.sensor %}
+{% set di = r.di %}
+<div class="grid">
+  <section class="panel span-8" aria-labelledby="active-alarms">
+    <div class="panel-head">
+      <h2 id="active-alarms">Alarm aktif</h2>
+      <a class="btn" href="/alarms">Lihat riwayat alarm</a>
+    </div>
+    {% if data.alarms %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Status</th><th scope="col">Alarm</th><th scope="col">Device</th><th scope="col">Mulai</th></tr></thead>
+        <tbody>
+        {% for a in data.alarms %}
+          <tr>
+            <td>{{ status("warn" if a.level == "minor" else "alarm", "Warning" if a.level == "minor" else "Alarm") }}</td>
+            <td>{{ ALARM_LABELS.get(a.code, a.code) }}</td>
+            <td>{{ a.device_label }}</td>
+            <td class="mono">{{ time.stamp(a.started_at) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}{{ empty("Tidak ada alarm aktif") }}{% endif %}
+  </section>
+
+  <section class="panel span-4" aria-labelledby="link">
+    <div class="panel-head"><h2 id="link">Link dan modem</h2></div>
+    <div class="table-wrap"><table>
+      <tbody>
+        <tr><th scope="row">Kirim terakhir ke NMS</th><td class="mono">{{ time.stamp(data.last_sent_at) }}</td></tr>
+        {% if data.modem %}
+        <tr><th scope="row">Modem</th><td>{{ status("alarm", "Tidak merespons") if data.modem.state == "unreachable" else data.modem.state }}</td></tr>
+        <tr><th scope="row">Operator</th><td>{{ data.modem.operator or "-" }}</td></tr>
+        <tr><th scope="row">Signal</th><td class="num">{{ data.modem.signal_dbm if data.modem.signal_dbm is not none else "-" }} dBm</td></tr>
+        {% else %}
+        <tr><th scope="row">Modem</th><td>Tidak ada data</td></tr>
+        {% endif %}
+        <tr><th scope="row">48 V</th><td>{% if data.dc_absent is none %}{{ status("none", "Tidak ada data") }}{% elif data.dc_absent %}{{ status("alarm", "Hilang") }}{% else %}{{ status("ok", "Normal") }}{% endif %}</td></tr>
+        {% if data.power_state == "safe" %}<tr><th scope="row">Power</th><td>{{ status("warn", "Safe state") }}</td></tr>{% endif %}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel span-12" aria-labelledby="readouts">
+    <div class="panel-head"><h2 id="readouts">Readout utama</h2></div>
+    <div class="readouts">
+      {% if rect %}
+        {% if rect.responding %}
+          {{ readout("bus_volt", "Tegangan DC", number(rect.data.bus_volt, 2), "V") }}
+          {{ readout("load_curr", "Arus beban", number(rect.data.load_curr, 1), "A") }}
+        {% else %}
+          {{ readout("bus_volt", "Tegangan DC", "Tidak merespons" if rect.ts is none else number(rect.data.bus_volt, 2), "V", "alarm", "Alarm", rect.ts is not none, time.clock(rect.ts)) }}
+          {{ readout("load_curr", "Arus beban", "-" if rect.ts is none else number(rect.data.load_curr, 1), "A", stale=rect.ts is not none, last=time.clock(rect.ts)) }}
+        {% endif %}
+      {% endif %}
+      {{ readout("soc", "SOC rata-rata", number(r.soc, 0), "%") }}
+      {% if sensor %}
+        {{ readout("temp", "Suhu", number(sensor.data.temp_c, 1) if sensor.ts else "-", "°C", None if sensor.responding else "alarm", "Alarm", sensor.stale and sensor.ts is not none, time.clock(sensor.ts)) }}
+        {{ readout("hum", "Kelembapan", number(sensor.data.hum_pct, 1) if sensor.ts else "-", "%", stale=sensor.stale and sensor.ts is not none, last=time.clock(sensor.ts)) }}
+      {% endif %}
+    </div>
+    {% if not rect and not sensor and not r.packs %}{% from "macros.html" import empty %}{{ empty() }}{% endif %}
+  </section>
+
+  {% if di %}
+  <section class="panel span-12" aria-labelledby="inputs">
+    <div class="panel-head"><h2 id="inputs">Digital input</h2></div>
+    {% if di.ts %}
+    <div class="actions">
+      <span>Pintu</span>{{ status("alarm", "Terbuka") if di.data.door_alarm else status("ok", "Tertutup") }}
+      <span>Baterai</span>{{ status("alarm", "Dicuri") if di.data.batt_stolen_alarm else status("ok", "Normal") }}
+    </div>
+    {% else %}{{ empty() }}{% endif %}
+  </section>
+  {% endif %}
+</div>
+{{ refresh_failed() }}

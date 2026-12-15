@@ -11,3 +11,4 @@ upms.toml
 /legacy/
 /COMMIT_MSG.txt
 /dist/
+/.claude/

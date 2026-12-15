@@ -1,0 +1,53 @@
+{% from "macros.html" import status, csrf %}
+<!DOCTYPE html>
+<html lang="id" data-theme="{{ theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}UPMS{% endblock %} | UPMS{% if header and header.site_name %} {{ header.site_name }}{% endif %}</title>
+  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Ke konten</a>
+<header class="topbar">
+  <button type="button" class="btn menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="sidebar">Menu</button>
+  <a class="brand" href="/">UPMS</a>
+  <div class="site">
+    <span class="site-name">{{ header.site_name or "-" }}</span>
+    <span class="site-sn">{{ header.serial_number or "-" }}</span>
+  </div>
+  <div class="topbar-status">
+    {% if header.online is none %}{{ status("none", "Link tidak ada data") }}
+    {% elif header.online %}{{ status("ok", "Online") }}
+    {% else %}{{ status("warn", "Offline") }}{% endif %}
+    <a href="/alarms" class="status {{ 'status-alarm' if header.active_alarms else 'status-ok' }}">{% if header.active_alarms %}<svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" fill="currentColor"/></svg>{{ header.active_alarms }} alarm aktif{% else %}<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>Tidak ada alarm{% endif %}</a>
+    {% if header.remote_until %}<a href="/system" class="remote-flag">Remote aktif sampai {{ time.clock(header.remote_until) }}</a>{% endif %}
+  </div>
+  <div class="topbar-end">
+    <span class="clock" data-clock="{{ time.iso(header.now) }}">{{ time.clock(header.now) }}</span>
+    <button type="button" class="btn" data-theme-toggle aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">{{ "Tema terang" if theme == "dark" else "Tema gelap" }}</button>
+    <span class="user-name">{{ ctx.user.username }}</span>
+    <form method="post" action="/logout" class="inline">{{ csrf(ctx) }}<button type="submit" class="btn">Keluar</button></form>
+  </div>
+</header>
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <ul>
+      {% for href, label in nav %}
+      <li><a href="{{ href }}"{% if path == href or (href != "/" and path.startswith(href.rsplit('/', 1)[0] if href.startswith('/config') else href)) %} aria-current="page"{% endif %}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+    <div class="sidebar-extra">
+      <button type="button" class="btn" data-theme-toggle aria-pressed="{{ 'true' if theme == 'dark' else 'false' }}">{{ "Tema terang" if theme == "dark" else "Tema gelap" }}</button>
+      <form method="post" action="/logout" class="inline">{{ csrf(ctx) }}<button type="submit" class="btn">Keluar {{ ctx.user.username }}</button></form>
+    </div>
+  </nav>
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

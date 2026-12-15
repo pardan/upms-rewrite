@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, error, saved_notice, status, empty %}
+{% block title %}Config Device{% endblock %}
+{% block content %}
+<h1>Config</h1>
+{% include "partials/config_tabs.html" %}
+{{ saved_notice(saved) }}
+{% set editable = ctx.allows("operator") %}
+<section class="panel" aria-labelledby="device-list">
+  <h2 id="device-list">Device</h2>
+  {% if devices %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Device</th><th scope="col">Aktif</th><th scope="col">Alamat</th><th scope="col">Port / IP</th><th scope="col">Interval polling (s)</th>{% if editable %}<th scope="col">Action</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for d in devices %}
+        <tr>
+          <td>{{ d.label }}</td>
+          {% if editable %}
+          <td><input type="checkbox" form="device-{{ d.id }}" name="enabled" aria-label="Aktif {{ d.label }}"{% if d.enabled %} checked{% endif %}></td>
+          <td><input form="device-{{ d.id }}" name="address" value="{{ d.address or '' }}" inputmode="numeric" aria-label="Alamat {{ d.label }}" class="mono" size="4"></td>
+          <td><input form="device-{{ d.id }}" name="port" value="{{ d.port or '' }}" aria-label="Port {{ d.label }}" class="mono" size="16"></td>
+          <td><input form="device-{{ d.id }}" name="poll_interval_s" value="{{ d.poll_interval_s }}" inputmode="numeric" aria-label="Interval polling {{ d.label }}" class="mono" size="5"></td>
+          <td class="actions">
+            <form id="device-{{ d.id }}" method="post" action="/config/device/{{ d.id }}" class="inline">{{ csrf(ctx) }}<button type="submit" class="btn">Simpan {{ d.label }}</button></form>
+            <button type="button" class="btn btn-danger" data-dialog-open="delete-{{ d.id }}">Hapus {{ d.label }}</button>
+            <dialog id="delete-{{ d.id }}" aria-labelledby="delete-title-{{ d.id }}">
+              <h2 id="delete-title-{{ d.id }}">Hapus {{ d.label }}?</h2>
+              <form method="post" action="/config/device/{{ d.id }}/delete" class="actions">{{ csrf(ctx) }}
+                <button type="button" class="btn" data-dialog-close>Batal</button>
+                <button type="submit" class="btn btn-danger">Hapus {{ d.label }}</button>
+              </form>
+            </dialog>
+          </td>
+          {% else %}
+          <td>{{ status("ok", "Aktif") if d.enabled else status("none", "Disable") }}</td>
+          <td class="mono">{{ d.address or "-" }}</td><td class="mono">{{ d.port or "-" }}</td><td class="num">{{ d.poll_interval_s }}</td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}{{ empty() }}{% endif %}
+</section>
+
+{% if editable %}
+<section class="panel space-top" aria-labelledby="add-device">
+  <h2 id="add-device">Tambah device</h2>
+  <form method="post" action="/config/device" novalidate>
+    {{ csrf(ctx) }}
+    <div class="form-grid">
+      <div class="field">
+        <label for="kind">Jenis</label>
+        <select id="kind" name="kind"{% if errors.kind %} aria-invalid="true" aria-describedby="kind-error"{% endif %}>
+          {% for k in kinds %}<option value="{{ k }}"{% if new_values.get("kind") == k %} selected{% endif %}>{{ {"rectifier": "Rectifier", "bms": "BMS", "sensor": "Sensor", "di": "DI"}[k] }}</option>{% endfor %}
+        </select>
+        {{ error("kind-error", errors.kind) }}
+      </div>
+      <div class="field">
+        <label for="brand">Brand</label>
+        <select id="brand" name="brand"{% if errors.brand %} aria-invalid="true" aria-describedby="brand-error"{% endif %}>
+          {% for k, brands in kinds.items() %}{% for b in brands %}<option value="{{ b }}"{% if new_values.get("brand") == b %} selected{% endif %}>{{ b }}</option>{% endfor %}{% endfor %}
+        </select>
+        {{ error("brand-error", errors.brand) }}
+      </div>
+      <div class="field">
+        <label for="address">Alamat</label>
+        <input id="address" name="address" inputmode="numeric" class="mono" value="{{ new_values.get('address', '') }}"{% if errors.address %} aria-invalid="true" aria-describedby="address-error"{% endif %}>
+        {{ error("address-error", errors.address) }}
+      </div>
+      <div class="field">
+        <label for="port">Port / IP</label>
+        <input id="port" name="port" class="mono" value="{{ new_values.get('port', '') }}"{% if errors.port %} aria-invalid="true" aria-describedby="port-error"{% endif %}>
+        {{ error("port-error", errors.port) }}
+      </div>
+      <div class="field">
+        <label for="poll_interval_s">Interval polling (s)</label>
+        <input id="poll_interval_s" name="poll_interval_s" inputmode="numeric" class="mono" value="{{ new_values.get('poll_interval_s', '10') }}"{% if errors.poll_interval_s %} aria-invalid="true" aria-describedby="poll-error"{% endif %}>
+        {{ error("poll-error", errors.poll_interval_s) }}
+      </div>
+    </div>
+    <div class="actions space-top"><button type="submit" class="btn btn-primary">Tambah device</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

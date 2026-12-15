@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Event log{% endblock %}
+{% block content %}
+<h1>Event log</h1>
+<section class="panel">
+  <form method="get" action="/events" class="filters">
+    <div class="field">
+      <label for="event">Jenis event</label>
+      <select id="event" name="event">
+        <option value="">Semua event</option>
+        {% for name in names %}<option value="{{ name }}"{% if name == selected %} selected{% endif %}>{{ labels.get(name, name) }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Tampilkan event</button>
+  </form>
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Waktu</th><th scope="col">Event</th><th scope="col">Service</th><th scope="col">Detail</th></tr></thead>
+      <tbody>
+      {% for e in rows %}
+        <tr>
+          <td class="mono">{{ time.stamp(e.ts) }}</td>
+          <td>{{ labels.get(e.event, e.event) }}</td>
+          <td class="mono">{{ e.service }}</td>
+          <td class="wrap mono">{% for k, v in (e.detail or {}).items() if v is not none %}{{ k }}={{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}{{ empty() }}{% endif %}
+</section>
+{% endblock %}

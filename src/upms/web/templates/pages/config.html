@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, error, saved_notice %}
+{% block title %}Config {{ tab.title }}{% endblock %}
+{% block content %}
+<h1>Config</h1>
+{% include "partials/config_tabs.html" %}
+{{ saved_notice(saved) }}
+{% set editable = ctx.allows("operator") %}
+<form method="post" action="/config/{{ tab.slug }}" class="panel" {% if editable %}data-track-changes{% endif %} novalidate>
+  {{ csrf(ctx) }}
+  <div class="change-banner" role="status">
+    <span>Perubahan belum disimpan</span>
+    <span class="actions"><button type="submit" class="btn btn-primary">Simpan config</button><button type="reset" class="btn">Batalkan perubahan</button></span>
+  </div>
+  {% if tab.slug == "site" %}
+  <div class="field space-bottom"><span class="muted">Serial number</span><span class="mono">{{ values.get("site.serial_number", "-") }}</span></div>
+  {% endif %}
+  <div class="form-grid">
+  {% for f in tab.fields %}
+    {% set value = values.get(f.key) %}
+    {% set message = errors.get(f.key) %}
+    {% if f.kind == "bool" %}
+    <div class="field">
+      <label class="check" for="{{ f.name }}"><input type="checkbox" id="{{ f.name }}" name="{{ f.name }}"{% if value %} checked{% endif %}{% if not editable %} disabled{% endif %}>{{ f.label }}</label>
+    </div>
+    {% else %}
+    <div class="field">
+      <label for="{{ f.name }}">{{ f.label }}{% if f.unit %} ({{ f.unit }}){% endif %}</label>
+      <input id="{{ f.name }}" name="{{ f.name }}" value="{{ '' if value is none else value }}"{% if f.mono %} class="mono"{% endif %}
+        {% if f.kind != "str" %} inputmode="decimal"{% endif %}{% if f.required %} required{% endif %}
+        {% if message %} aria-invalid="true" aria-describedby="{{ f.name }}-error"{% endif %}{% if not editable %} disabled{% endif %}>
+      {{ error(f.name ~ "-error", message) }}
+    </div>
+    {% endif %}
+  {% endfor %}
+  </div>
+  {% if editable %}<div class="actions space-top"><button type="submit" class="btn btn-primary">Simpan config</button></div>{% endif %}
+</form>
+{% endblock %}

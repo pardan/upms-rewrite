@@ -52,7 +52,7 @@ Versi 0.1, 15 Desember 2026. Urutan kerja dari PRD.md dan ARCHITECTURE.md. Tahap
 
 ## Tahap 4: Web
 
-- [ ] FastAPI, Jinja2, HTMX, asset lokal
+- [ ] FastAPI, Jinja2, JavaScript kecil untuk refresh fragment, asset lokal
 - [ ] Login, session, CSRF, role admin/operator/viewer
 - [ ] Halaman: dashboard, BMS, rectifier, sensor dan DI, alarm, data log dengan export CSV, event log
 - [ ] Config: network, MQTT, device, site, waktu, remote, threshold alarm

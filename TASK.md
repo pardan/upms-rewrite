@@ -78,25 +78,25 @@ Aturan untuk setiap task kode: lolos `ruff`, `mypy`, dan `pytest`; komentar semi
 
 | ID | Task | Output | Selesai jika | Bergantung | Status |
 | --- | --- | --- | --- | --- | --- |
-| W-01 | Kerangka FastAPI dan template | `src/upms/web/` | App shell (top bar, sidebar, konten) sesuai DESIGN.md bagian 7 | C-07 | todo |
-| W-02 | Design tokens dan CSS dasar | `static/css/` | Token light dan dark dari DESIGN.md bagian 4; tidak ada hex di CSS komponen | W-01 | todo |
-| W-03 | Font lokal | `static/fonts/` | IBM Plex Sans dan Mono ter-load tanpa internet | W-01 | todo |
-| W-04 | Komponen | Template parsial | Readout, status chip, tabel, tombol, input, tabs, dialog, banner perubahan sesuai DESIGN.md bagian 8 | W-02 | todo |
-| W-05 | State UI | Template parsial | Memuat, kosong, gagal, data basi, offline, device tidak merespons tersedia di semua komponen data | W-04 | todo |
-| W-06 | Auth | Login, session, CSRF, role | Login dan logout bekerja; role membatasi halaman dan action; form ditolak tanpa token CSRF | C-06 | todo |
-| W-07 | Dashboard | Halaman dan fragment HTMX | Data dari `latest_reading`, `alarm`, `link_status`, `modem_status`; terbarui berkala | W-04, D-06 | todo |
-| W-08 | Halaman BMS, Rectifier, Sensor dan DI | Halaman | Menampilkan semua nilai yang dibaca driver | W-04, D-06 | todo |
-| W-09 | Halaman Alarm | Halaman | Alarm aktif dan riwayat dengan filter waktu dan device | W-04, D-07 | todo |
-| W-10 | Halaman Data log | Halaman, grafik, export | Grafik sesuai DESIGN.md bagian 11, tabel fallback, `Export CSV` menghasilkan file | W-04, D-06 | todo |
-| W-11 | Halaman Event log | Halaman | Event dengan waktu dan alasan, filter jenis event | W-04 | todo |
-| W-12 | Halaman Config | Halaman dengan tabs | Network, MQTT, Device, Site, Waktu, Remote, Threshold tersimpan ke `setting` dan dipakai service tanpa restart | W-04, C-07 | todo |
-| W-13 | Halaman User | Halaman | Tambah, ubah, nonaktifkan user; password bcrypt | W-06 | todo |
-| W-14 | Halaman System | Halaman | Status service, versi, reboot dan remote lewat tabel `command` dengan dialog konfirmasi | W-04, C-14, C-15 | todo |
-| W-15 | Toggle tema | Top bar | Light dan dark lengkap di semua halaman; pilihan tersimpan | W-02 | todo |
-| W-16 | Mobile | Semua halaman | Tanpa scroll horizontal di 375 px; menu bisa dibuka dan ditutup; target sentuh 44 px | W-07..W-14 | todo |
-| W-17 | Review teks UI | Checklist | Tidak ada teks penjelasan; semua teks termasuk jenis di DESIGN.md bagian 3 | W-07..W-14 | todo |
-| W-18 | Review accessibility | Checklist | Keyboard penuh, focus terlihat, label field, kontras AA di kedua tema | W-15, W-16 | todo |
-| W-19 | Uji security web | Laporan di `docs/testing/` | Login, CSRF, validasi input, tanpa shell dari web, tanpa sudo | W-06..W-14 | todo |
+| W-01 | Kerangka FastAPI dan template | `src/upms/web/` | App shell (top bar, sidebar, konten) sesuai DESIGN.md bagian 7 | C-07 | done |
+| W-02 | Design tokens dan CSS dasar | `static/css/` | Token light dan dark dari DESIGN.md bagian 4; tidak ada hex di CSS komponen | W-01 | done |
+| W-03 | Font lokal | `static/fonts/` | IBM Plex Sans dan Mono ter-load tanpa internet | W-01 | done |
+| W-04 | Komponen | Template parsial | Readout, status chip, tabel, tombol, input, tabs, dialog, banner perubahan sesuai DESIGN.md bagian 8 | W-02 | done |
+| W-05 | State UI | Template parsial | Memuat, kosong, gagal, data basi, offline, device tidak merespons tersedia di semua komponen data | W-04 | done |
+| W-06 | Auth | Login, session, CSRF, role | Login dan logout bekerja; role membatasi halaman dan action; form ditolak tanpa token CSRF | C-06 | done |
+| W-07 | Dashboard | Halaman dan fragment HTMX | Data dari `latest_reading`, `alarm`, `link_status`, `modem_status`; terbarui berkala | W-04, D-06 | done |
+| W-08 | Halaman BMS, Rectifier, Sensor dan DI | Halaman | Menampilkan semua nilai yang dibaca driver | W-04, D-06 | done |
+| W-09 | Halaman Alarm | Halaman | Alarm aktif dan riwayat dengan filter waktu dan device | W-04, D-07 | done |
+| W-10 | Halaman Data log | Halaman, grafik, export | Grafik sesuai DESIGN.md bagian 11, tabel fallback, `Export CSV` menghasilkan file | W-04, D-06 | done |
+| W-11 | Halaman Event log | Halaman | Event dengan waktu dan alasan, filter jenis event | W-04 | done |
+| W-12 | Halaman Config | Halaman dengan tabs | Network, MQTT, Device, Site, Waktu, Remote, Threshold tersimpan ke `setting` dan dipakai service tanpa restart | W-04, C-07 | done |
+| W-13 | Halaman User | Halaman | Tambah, ubah, nonaktifkan user; password bcrypt | W-06 | done |
+| W-14 | Halaman System | Halaman | Status service, versi, reboot dan remote lewat tabel `command` dengan dialog konfirmasi | W-04, C-14, C-15 | done |
+| W-15 | Toggle tema | Top bar | Light dan dark lengkap di semua halaman; pilihan tersimpan | W-02 | done |
+| W-16 | Mobile | Semua halaman | Tanpa scroll horizontal di 375 px; menu bisa dibuka dan ditutup; target sentuh 44 px | W-07..W-14 | done |
+| W-17 | Review teks UI | Checklist | Tidak ada teks penjelasan; semua teks termasuk jenis di DESIGN.md bagian 3 | W-07..W-14 | done |
+| W-18 | Review accessibility | Checklist | Keyboard penuh, focus terlihat, label field, kontras AA di kedua tema | W-15, W-16 | done |
+| W-19 | Uji security web | Laporan di `docs/testing/` | Login, CSRF, validasi input, tanpa shell dari web, tanpa sudo | W-06..W-14 | done |
 
 ## Tahap 5: Full testing
 
@@ -143,4 +143,5 @@ Aturan untuk setiap task kode: lolos `ruff`, `mypy`, dan `pytest`; komentar semi
 | C-05 | `deploy/mariadb/50-upms.cnf` (datadir `/data/mysql`, hanya 127.0.0.1, tanpa binlog, `performance_schema` OFF, buffer pool 48 MB, `innodb_flush_log_at_trx_commit=1`, doublewrite ON, zona waktu UTC; dicek jalan di MariaDB 11.8 tanpa warning opsi) dan `tools/db_bootstrap.py` (akun `upms_<service>` dengan GRANT per tabel sesuai kebutuhan tiap service, akun `upms_migrate` untuk migrasi; password acak ditulis ke fragmen `secrets.toml` mode 600). `load_config(service=...)` memakai `[database.<service>]` kalau ada. Diuji: service berjalan dengan hak minimum dan ditolak saat menyentuh tabel lain. Sisa: ukuran buffer pool dicek ulang dengan RAM board (1 GB) saat semua service jalan |
 | C-03 | `deploy/nftables/upms.nft` (input drop; hanya loopback, koneksi yang sudah ada, ICMP terbatas, DHCP, SSH dan web dari `eth0` dengan rate limit; forward drop; output terbuka) dan `deploy/ssh/sshd_config.d/50-upms.conf` (key saja, root login mati, host key dari `/data/etc/ssh`). Divalidasi `nft -c`/dimuat dan `sshd -t` di Debian trixie. Sisa: user OS untuk login SSH teknisi dan cara mendistribusikan key, daftar paket yang tidak dipasang (C-01), pembatasan output ke NMS/DMT/frp/NTP saja kalau dibutuhkan |
 | C-04 | `deploy/rtc/rtc-load.sh` + unit `upms-rtc` (awal boot: daftarkan DS3231 0x68 di i2c-3 lalu `hwclock --hctosys` dari `/dev/rtc1`, seperti `rc.local` lama, tetapi tidak pernah menggagalkan boot), `deploy/rtc/rtc-save.sh` + timer `upms-rtc-save` (tiap jam, hanya kalau chrony sudah sinkron, `hwclock --systohc`), `deploy/chrony/upms.conf` (pool id + debian, `makestep`, drift di `/data/chrony`). Dicek di Debian trixie: sintaks, perilaku tanpa RTC, `chronyd -p`, `systemd-analyze verify`. Sisa: overlay i2c3 di image (C-01), uji jam benar setelah boot tanpa network di board |
+| W-01..W-19 | `src/upms/web/` (FastAPI + Jinja2, `core.py`, `routes/`, `templates/`, `static/`), perintah dan unit `upms-web` (port 80 dengan `CAP_NET_BIND_SERVICE`). Login bcrypt dengan batas percobaan, session HMAC, CSRF, role viewer/operator/admin. Halaman: dashboard, BMS, rectifier, sensor dan DI, alarm (aktif + riwayat dengan filter), data log (grafik SVG + tabel + `Export CSV`), event log, config (MQTT, Network, Site, Threshold, Device), user, system (status service, versi, reboot dengan dialog, buka/tutup remote 30 menit). Refresh fragment tiap 10 detik dengan JavaScript sendiri (bukan HTMX), grafik SVG dari server (bukan Chart.js), font IBM Plex lokal. Tab Waktu dan Remote tidak dibuat (tidak ada setting yang bisa diubah). Header keamanan (CSP tanpa inline, X-Frame-Options, nosniff, Referrer-Policy). Review di `docs/testing/web-review.md`. Sisa: uji di board |
 | D-01 | `Reading`, `Driver`, `SerialLink` (timeout dan batas panjang frame), `open_link` per siklus |

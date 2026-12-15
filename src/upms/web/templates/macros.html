@@ -1,0 +1,58 @@
+{% macro shape(tone) -%}
+{% if tone == "ok" -%}
+<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>
+{%- elif tone == "warn" -%}
+<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 10 10H0z" fill="currentColor"/></svg>
+{%- elif tone == "alarm" -%}
+<svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" fill="currentColor"/></svg>
+{%- else -%}
+<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+{%- endif %}
+{%- endmacro %}
+
+{% macro status(tone, text) -%}
+<span class="status status-{{ tone }}">{{ shape(tone) }}{{ text }}</span>
+{%- endmacro %}
+
+{% macro readout(key, label, value, unit="", tone=None, tone_text="", stale=False, last=None) -%}
+<div class="readout{% if stale %} is-stale{% endif %}" data-readout="{{ key }}" data-value="{{ value }}">
+  <div class="readout-label">{{ label }}</div>
+  {% if tone %}{{ status(tone, tone_text) }}{% endif %}
+  <div class="readout-value">{{ value }}{% if unit and value != "-" %}<span class="readout-unit">{{ unit }}</span>{% endif %}</div>
+  {% if stale and last %}<div class="readout-note">Data terakhir {{ last }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro error(id, message) -%}
+{% if message %}<span class="field-error" id="{{ id }}">{{ shape("warn") }}{{ message }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro empty(text="Tidak ada data") -%}
+<div class="state">{{ text }}</div>
+{%- endmacro %}
+
+{% macro refresh_failed() -%}
+<div class="state" data-refresh-failed hidden>Gagal memuat <button type="button" class="btn" data-refresh-now>Muat ulang</button></div>
+{%- endmacro %}
+
+{% macro csrf(ctx) -%}
+<input type="hidden" name="csrf" value="{{ ctx.csrf }}">
+{%- endmacro %}
+
+{% macro saved_notice(saved) -%}
+{% set messages = {
+  "config": "Config tersimpan",
+  "device": "Device tersimpan",
+  "deleted": "Device dihapus",
+  "disabled": "Device dinonaktifkan karena punya riwayat data",
+  "invalid": "Data tidak valid, tidak tersimpan",
+  "user": "User tersimpan",
+  "self": "Role dan status akun sendiri tidak bisa diturunkan",
+  "reboot": "Perintah reboot dikirim",
+  "remote_open": "Perintah buka remote dikirim",
+  "remote_close": "Perintah tutup remote dikirim",
+} %}
+{% if saved in messages %}
+<div class="notice {{ 'error' if saved in ('invalid', 'self') else 'ok' }}" role="status">{{ messages[saved] }}</div>
+{% endif %}
+{%- endmacro %}

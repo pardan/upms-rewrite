@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "macros.html" import empty %}
+{% block title %}Data log{% endblock %}
+{% block content %}
+<h1>Data log</h1>
+<section class="panel">
+  <form method="get" action="/datalog" class="filters">
+    <div class="field">
+      <label for="device">Device</label>
+      <select id="device" name="device">
+        {% for d in devices %}<option value="{{ d.id }}"{% if selected and d.id == selected.id %} selected{% endif %}>{{ d.label }}</option>{% endfor %}
+      </select>
+    </div>
+    {% if metrics %}
+    <div class="field">
+      <label for="metric">Parameter</label>
+      <select id="metric" name="metric">
+        {% for key, label, unit in metrics %}<option value="{{ key }}"{% if metric and metric[0] == key %} selected{% endif %}>{{ label }} ({{ unit }})</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="field"><label for="from">Dari</label><input id="from" name="from" type="date" value="{{ since }}"></div>
+    <div class="field"><label for="to">Sampai</label><input id="to" name="to" type="date" value="{{ until }}"></div>
+    <button type="submit" class="btn btn-primary">Tampilkan data</button>
+    {% if selected %}<a class="btn" href="/datalog.csv?device={{ selected.id }}&from={{ since }}&to={{ until }}">Export CSV</a>{% endif %}
+  </form>
+
+  {% if not devices %}{{ empty() }}
+  {% elif chart %}
+  <figure class="chart" aria-labelledby="chart-title">
+    <figcaption id="chart-title"><h2>{{ metric[1] }} ({{ metric[2] }})</h2></figcaption>
+    <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Grafik {{ metric[1] }} {{ chart.start_label }} sampai {{ chart.end_label }}">
+      <line class="axis" x1="24" y1="{{ chart.height - 24 }}" x2="{{ chart.width - 24 }}" y2="{{ chart.height - 24 }}"/>
+      <text x="24" y="16">{{ number(chart.high, 1) }}</text>
+      <text x="24" y="{{ chart.height - 6 }}">{{ number(chart.low, 1) }}</text>
+      <text x="{{ chart.width - 24 }}" y="{{ chart.height - 6 }}" text-anchor="end">{{ chart.end_label }}</text>
+      {% for y, value, kind in chart.thresholds %}
+      <line class="threshold" x1="24" y1="{{ y }}" x2="{{ chart.width - 24 }}" y2="{{ y }}"/>
+      <text x="{{ chart.width - 24 }}" y="{{ y - 4 }}" text-anchor="end">{{ "Batas bawah" if kind == "min" else "Batas atas" }} {{ number(value, 1) }}</text>
+      {% endfor %}
+      <polyline class="line" points="{{ chart.path }}"/>
+      {% for x, y in chart.alarm_points %}<rect class="alarm-point" x="{{ x - 3 }}" y="{{ y - 3 }}" width="6" height="6"/>{% endfor %}
+    </svg>
+  </figure>
+  {% elif selected %}{{ empty() }}{% endif %}
+</section>
+
+{% if rows %}
+<section class="panel space-top" aria-labelledby="table-title">
+  <h2 id="table-title">Tabel data</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Waktu</th>{% for key, label, unit in metrics %}<th scope="col" class="num">{{ label }} ({{ unit }})</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for ts, values in rows|reverse %}
+        {% if loop.index <= 500 %}
+        <tr><td class="mono">{{ time.stamp(ts) }}</td>{% for key, label, unit in metrics %}<td class="num">{{ number(values.get(key), 2) }}</td>{% endfor %}</tr>
+        {% endif %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

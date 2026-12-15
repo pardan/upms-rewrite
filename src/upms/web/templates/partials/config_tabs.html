@@ -1,0 +1,4 @@
+<nav class="tabs" aria-label="Bagian config">
+  {% for t in tabs %}<a href="/config/{{ t.slug }}"{% if active_tab == t.slug %} aria-current="page"{% endif %}>{{ t.title }}</a>{% endfor %}
+  <a href="/config/device"{% if active_tab == "device" %} aria-current="page"{% endif %}>Device</a>
+</nav>

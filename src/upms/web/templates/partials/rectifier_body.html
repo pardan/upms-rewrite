@@ -1,0 +1,72 @@
+{% from "macros.html" import status, readout, empty, refresh_failed %}
+{% set labels = {
+  "ac_fail": "AC input", "rect_fail": "Rectifier fail", "rect_comlost": "Rectifier comlost",
+  "overload_status": "Overload", "load_fuse": "Load fuse", "batt_fuse": "Battery fuse",
+  "float_volt": "Float voltage", "load_volt": "Load voltage", "lvd1": "LVD1", "lvd2": "LVD2",
+  "batt_chg_status": "Battery charge"} %}
+{% if not devices %}{{ empty() }}{% endif %}
+{% for rect in devices %}
+{% set d = rect.data %}
+<div class="stack">
+  <section class="panel" aria-labelledby="rect-{{ rect.id }}">
+    <div class="panel-head">
+      <h2 id="rect-{{ rect.id }}">{{ rect.brand }} <span class="mono muted">{{ rect.port or "" }}</span></h2>
+      {% if not rect.enabled %}{{ status("none", "Disable") }}
+      {% elif rect.responding %}{{ status("ok", "SMU normal") }}
+      {% else %}{{ status("alarm", "SMU tidak merespons") }}{% endif %}
+    </div>
+    {% if rect.ts %}
+    {% set stale = rect.stale %}{% set last = time.clock(rect.ts) %}
+    <div class="readouts">
+      {{ readout("bus", "Tegangan DC", number(d.bus_volt, 2), "V", stale=stale, last=last) }}
+      {{ readout("load", "Arus beban", number(d.load_curr, 1), "A", stale=stale, last=last) }}
+      {{ readout("rect", "Arus rectifier", number(d.rect_curr, 1), "A", stale=stale, last=last) }}
+      {{ readout("batt", "Arus baterai", number(d.batt_curr, 1), "A", stale=stale, last=last) }}
+      {{ readout("dcp", "Daya DC", number(d.dc_power, 0), "W", stale=stale, last=last) }}
+      {{ readout("acv", "Tegangan AC", number(d.ac_volt, 1), "V", stale=stale, last=last) }}
+      {{ readout("aci", "Arus AC", number(d.ac_curr, 1), "A", stale=stale, last=last) }}
+      {{ readout("acp", "Daya AC", number(d.ac_power, 0), "W", stale=stale, last=last) }}
+      {{ readout("energy", "Energi beban", number(d.load_consumption, 0), "", stale=stale, last=last) }}
+    </div>
+    {% else %}{{ empty("Tidak merespons") }}{% endif %}
+  </section>
+  {% if rect.ts %}
+  <div class="grid">
+    <section class="panel span-6" aria-labelledby="phases-{{ rect.id }}">
+      <h2 id="phases-{{ rect.id }}">Fase AC</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Fase</th><th scope="col" class="num">Tegangan (V)</th><th scope="col" class="num">Arus (A)</th></tr></thead>
+        <tbody>
+        {% for volt, curr in d.ac_phases or [] %}
+          <tr><td>L{{ loop.index }}</td><td class="num">{{ number(volt, 1) }}</td><td class="num">{{ number(curr, 1) }}</td></tr>
+        {% else %}<tr><td colspan="3">Tidak ada data</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+    <section class="panel span-6" aria-labelledby="modules-{{ rect.id }}">
+      <h2 id="modules-{{ rect.id }}">Modul</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Slot</th><th scope="col">SN</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+        {% for m in d.modules or [] %}
+          <tr><td>{{ m.slot }}</td><td class="mono">{{ m.sn }}</td><td>{{ status("ok", "Normal") if m.status == 0 else status("alarm", "Kode %d"|format(m.status)) }}</td></tr>
+        {% else %}<tr><td colspan="3">Tidak ada data</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+    <section class="panel span-12" aria-labelledby="statuses-{{ rect.id }}">
+      <h2 id="statuses-{{ rect.id }}">Status</h2>
+      <div class="table-wrap"><table>
+        <tbody>
+        {% for key, label in labels.items() %}
+          {% set code = (d.status or {}).get(key) %}
+          <tr><th scope="row">{{ label }}</th><td>{% if code is none %}-{% elif code == 0 %}{{ status("ok", "Normal") }}{% elif key == "batt_chg_status" %}{{ status("ok", "Charging") }}{% else %}{{ status("alarm", "Kode %d"|format(code)) }}{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+{{ refresh_failed() }}

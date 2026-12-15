@@ -1,3 +1,4 @@
 * text=auto eol=lf
 *.png binary
 *.sql text eol=lf
+*.woff2 binary

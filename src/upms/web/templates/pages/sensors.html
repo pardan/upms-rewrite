@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Sensor dan DI{% endblock %}
+{% block content %}
+<h1>Sensor dan DI</h1>
+<div data-refresh-url="/fragments/sensors" data-refresh-seconds="10">
+  {% include "partials/sensors_body.html" %}
+</div>
+{% endblock %}
