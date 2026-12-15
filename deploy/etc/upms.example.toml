@@ -20,15 +20,16 @@ host = "103.82.242.39"
 port = 1883
 tls = false
 
-# Line offsets on gpiochip0 (H616: bank * 32 + pin). PC6 and PC11 from legacy config; others to be confirmed in S-06.
+# Line offsets on gpiochip0 (H616: bank * 32 + pin), from legacy upms.h: LED run PC9, LED alarm PC10,
+# relay PC11, DI1 door PC5, DI2 battery PC8, DI4 48 V PH7. Confirm on the board in S-06.
 [gpio]
 chip = "/dev/gpiochip0"
-led_run = 0
-led_alarm = 0
+led_run = 73
+led_alarm = 74
 modem_relay = 75
-di_door = 70
-di_battery = 0
-di_mains = 0
+di_door = 69
+di_battery = 72
+di_mains = 231
 
 [remote]
 server_host = "103.82.242.39"
