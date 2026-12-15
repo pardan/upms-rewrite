@@ -5,8 +5,9 @@ import pytest
 from sqlalchemy import Engine, delete, insert, select
 
 from upms.db import commands
-from upms.db.schema import command, event_log, link_status, modem_status, setting
+from upms.db.schema import alarm, command, device, event_log, link_status, modem_status, setting
 from upms.hw.modem import ModemError, ModemInfo
+from upms.services.led import SiteState, read_site_state
 from upms.services.network import NetworkService
 
 T0 = datetime(2026, 12, 15, 0, 0)
@@ -155,3 +156,24 @@ def test_modem_status_values(harness: Harness) -> None:
         -71,
         2000,
     )
+
+
+def test_led_state_follows_link_and_alarms(harness: Harness) -> None:
+    assert read_site_state(harness.engine) is SiteState.OFFLINE
+    harness.set_link(True, T0)
+    assert read_site_state(harness.engine) is SiteState.NORMAL
+    with harness.engine.begin() as connection:
+        connection.execute(delete(alarm))
+        result = connection.execute(
+            insert(device).values(kind="sensor", brand="TH", poll_interval_s=10)
+        )
+        assert result.inserted_primary_key is not None
+        device_id = result.inserted_primary_key[0]
+        connection.execute(
+            insert(alarm).values(
+                device_id=device_id, code="temp_high", level="major", started_at=T0
+            )
+        )
+    assert read_site_state(harness.engine) is SiteState.ALARM
+    with harness.engine.begin() as connection:
+        connection.execute(delete(alarm))

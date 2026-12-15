@@ -18,11 +18,12 @@ class GpiodOutput:
 
 @contextmanager
 def output_line(
-    chip: str, offset: int, consumer: str, active: bool = False
+    chip: str, offset: int, consumer: str, active: bool = False, active_low: bool = False
 ) -> Iterator[GpiodOutput]:
     settings = gpiod.LineSettings(
         direction=Direction.OUTPUT,
         output_value=Value.ACTIVE if active else Value.INACTIVE,
+        active_low=active_low,
     )
     with gpiod.request_lines(chip, consumer=consumer, config={offset: settings}) as request:
         yield GpiodOutput(request, offset)
