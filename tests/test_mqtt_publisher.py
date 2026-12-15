@@ -8,7 +8,7 @@ import pytest
 from paho.mqtt.enums import CallbackAPIVersion
 
 from upms.config import MqttConfig, Secret
-from upms.mqtt import MqttPublisher, PublishError
+from upms.mqtt import MqttPublisher, MqttSubscriber, PublishError
 
 BROKER = os.environ.get("UPMS_TEST_MQTT")
 
@@ -87,3 +87,23 @@ def test_reconnects_after_close() -> None:
         publisher.publish("upms/test/again", "x")
     finally:
         publisher.close()
+
+
+def test_subscriber_queues_messages() -> None:
+    subscriber = MqttSubscriber(broker_config(), "upms/test/site/19765")
+    subscriber.start()
+    publisher = MqttPublisher(broker_config(), timeout_s=5)
+    try:
+        messages: list[bytes] = []
+        for _ in range(50):
+            publisher.ensure_connected()
+            publisher.publish("upms/test/site/19765", '{"set": ["reboot", 2]}')
+            threading.Event().wait(0.1)
+            messages += subscriber.drain()
+            if messages:
+                break
+    finally:
+        publisher.close()
+        subscriber.close()
+
+    assert messages[0] == b'{"set": ["reboot", 2]}'
