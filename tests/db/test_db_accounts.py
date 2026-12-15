@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import Engine, exc, insert, select, text
 from sqlalchemy.engine import make_url
 
-from tools.db_bootstrap import GRANTS, account, bootstrap
+from upms.db.accounts import GRANTS, account, bootstrap
 from upms.db.engine import create_db_engine
 from upms.db.schema import device, reading, user
 from upms.mqtt import PublishError

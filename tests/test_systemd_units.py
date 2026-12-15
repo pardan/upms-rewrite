@@ -6,7 +6,8 @@ import pytest
 
 UNITS = Path(__file__).parents[1] / "deploy" / "systemd"
 APP_UNITS = sorted(path for path in UNITS.glob("upms-*.service") if " -m upms." in path.read_text())
-LONG_RUNNING = [path for path in APP_UNITS if path.name != "upms-provision.service"]
+ONESHOT = {"upms-provision.service", "upms-db-init.service"}
+LONG_RUNNING = [path for path in APP_UNITS if path.name not in ONESHOT]
 
 
 def read_unit(path: Path) -> configparser.ConfigParser:
@@ -52,4 +53,8 @@ def test_only_root_services_run_as_root() -> None:
         path.name for path in APP_UNITS if read_unit(path)["Service"].get("User") == "root"
     }
 
-    assert root_services <= {"upms-network.service", "upms-power.service", "upms-provision.service"}
+    assert root_services <= {
+        "upms-network.service",
+        "upms-power.service",
+        *ONESHOT,
+    }

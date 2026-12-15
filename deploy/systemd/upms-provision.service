@@ -1,7 +1,8 @@
 [Unit]
 Description=UPMS device provisioning
-After=mariadb.service
+After=mariadb.service upms-db-init.service
 Wants=mariadb.service
+Requires=upms-db-init.service
 Before=upms-collector.service upms-web.service upms-sender.service upms-remote.service upms-network.service upms-led.service
 PartOf=upms.target
 

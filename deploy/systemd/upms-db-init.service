@@ -1,0 +1,23 @@
+[Unit]
+Description=UPMS database and accounts
+After=mariadb.service
+Requires=mariadb.service
+Before=upms-provision.service upms-collector.service upms-web.service upms-sender.service upms-remote.service upms-network.service upms-led.service upms-power.service
+PartOf=upms.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/upms/current/venv/bin/python -m upms.db.init
+User=root
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/data/etc
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=upms.target

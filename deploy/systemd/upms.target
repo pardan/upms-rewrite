@@ -1,7 +1,7 @@
 [Unit]
 Description=UPMS services
-Wants=upms-provision.service upms-power.service upms-collector.service upms-sender.service upms-network.service upms-remote.service upms-led.service upms-web.service
-After=upms-provision.service
+Wants=upms-db-init.service upms-provision.service upms-power.service upms-collector.service upms-sender.service upms-network.service upms-remote.service upms-led.service upms-web.service
+After=upms-db-init.service upms-provision.service
 
 [Install]
 WantedBy=multi-user.target

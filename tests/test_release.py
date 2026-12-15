@@ -73,10 +73,11 @@ def test_install_activates_and_records_previous(
 
     assert releases.current_version() == "0.2.0"
     assert (releases.releases / "0.2.0" / "PREVIOUS").read_text() == "0.1.0\n"
-    assert list((releases.releases / "0.2.0" / "venv").rglob("upms-release.pth"))
+    (pth,) = (releases.releases / "0.2.0" / "venv").rglob("upms-release.pth")
+    assert pth.read_text().strip() == str(releases.releases / "0.2.0" / "site-packages")
     assert ["systemctl", "restart", "upms.target"] in runner.calls
-    migrate = [call for call in runner.calls if "upms.db.migrate" in call]
-    assert migrate[-1][-2:] == ["upgrade", "head"]
+    migrate = [call for call in runner.calls if "upms.db.init" in call]
+    assert migrate
 
 
 def test_rollback_to_previous(tmp_path: Path, releases: Any) -> None:
@@ -93,7 +94,7 @@ def test_failed_migration_keeps_current(
     runner: FakeRunner,
 ) -> None:
     releases.install(artifact(tmp_path, "0.1.0"))
-    runner.fail_on = {"upms.db.migrate upgrade head"}
+    runner.fail_on = {"upms.db.init"}
 
     with pytest.raises(release.ReleaseError, match="migration failed"):
         releases.install(artifact(tmp_path, "0.2.0"))
@@ -159,3 +160,24 @@ def test_prune_keeps_three(tmp_path: Path, releases: Any) -> None:
         releases.install(artifact(tmp_path, f"0.{minor}.0"))
 
     assert releases.versions() == ["0.2.0", "0.3.0", "0.4.0"]
+
+
+@pytest.mark.parametrize("name", ["../escape", "/etc/escape"])
+def test_fallback_extraction_rejects_escaping_members(
+    tmp_path: Path, releases: Any, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    monkeypatch.delattr(tarfile, "data_filter", raising=False)
+
+    with pytest.raises(release.ReleaseError, match="unsafe archive member"):
+        releases.install(artifact(tmp_path, "0.1.0", {name: ""}))
+    assert releases.current_version() is None
+
+
+def test_fallback_extraction_installs_plain_artifact(
+    tmp_path: Path, releases: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delattr(tarfile, "data_filter", raising=False)
+
+    releases.install(artifact(tmp_path, "0.1.0"))
+
+    assert releases.current_version() == "0.1.0"

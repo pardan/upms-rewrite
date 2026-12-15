@@ -28,6 +28,18 @@ def run(arguments: Sequence[str]) -> None:
     subprocess.run(list(arguments), check=True, timeout=600, stdin=subprocess.DEVNULL)
 
 
+def extract_safely(archive: tarfile.TarFile, target: Path) -> None:
+    if hasattr(tarfile, "data_filter"):
+        archive.extractall(target, filter="data")
+        return
+    root = target.resolve()
+    for member in archive.getmembers():
+        inside = (root / member.name).resolve().is_relative_to(root)
+        if not inside or not (member.isfile() or member.isdir()):
+            raise ReleaseError(f"unsafe archive member {member.name!r}")
+    archive.extractall(target)
+
+
 class Releases:
     def __init__(self, root: Path = ROOT, runner: Runner = run, python: str = sys.executable):
         self.root = root
@@ -53,7 +65,7 @@ class Releases:
             target = self.releases / version
             if target.exists():
                 raise ReleaseError(f"release {version} already installed")
-            self._create_venv(staging)
+            self._create_venv(staging, target)
             staging.rename(target)
         finally:
             shutil.rmtree(staging, ignore_errors=True)
@@ -85,7 +97,7 @@ class Releases:
 
     def _unpack(self, artifact: Path, staging: Path) -> str:
         with tarfile.open(artifact) as archive:
-            archive.extractall(staging, filter="data")
+            extract_safely(archive, staging)
         version_file = staging / VERSION_FILE
         if not version_file.is_file():
             raise ReleaseError("artifact has no VERSION file")
@@ -96,8 +108,8 @@ class Releases:
             raise ReleaseError("artifact has no site-packages")
         return version
 
-    def _create_venv(self, release: Path) -> None:
-        venv = release / "venv"
+    def _create_venv(self, staging: Path, release: Path) -> None:
+        venv = staging / "venv"
         self._run([self._python, "-m", "venv", str(venv)])
         purelib = Path(
             sysconfig.get_path("purelib", vars={"base": str(venv), "platbase": str(venv)})
@@ -107,7 +119,7 @@ class Releases:
 
     def _migrate(self, release: Path) -> None:
         python = release / "venv" / "bin" / "python"
-        self._run([str(python), "-m", "upms.db.migrate", "upgrade", "head"])
+        self._run([str(python), "-m", "upms.db.init"])
 
     def _activate(self, version: str, fallback: str | None) -> None:
         self._point_current(version)

@@ -22,6 +22,7 @@ dependencies = [
 
 [project.scripts]
 upms-migrate = "upms.db.migrate:cli"
+upms-db-init = "upms.db.init:cli"
 upms-sender = "upms.services.sender:main"
 upms-network = "upms.services.network_main:main"
 upms-remote = "upms.services.remote_main:main"

@@ -10,7 +10,7 @@ from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
 TARGET_PLATFORM = "aarch64-manylinux2014"
-TARGET_PYTHON = "3.13"
+TARGET_PYTHON = "3.11"
 
 
 def run(arguments: Sequence[str]) -> None:
