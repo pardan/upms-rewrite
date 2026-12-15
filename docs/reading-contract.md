@@ -19,7 +19,7 @@ Status (0 normal, 1 < min, 2 > max, 3 lost) dihitung dari setting `env.temp_min`
 | `door_alarm` | int | 0/1 |
 | `batt_stolen` | int | Level DI2 setelah invert |
 | `batt_stolen_alarm` | int | 0/1 |
-| `v48` | int | DI4, 1 = 48 V ada |
+| `v48` | int | DI4 (`DI_48V_OFF`), 1 = 48 V hilang (dipakai untuk DC Absent di `check_monitor_system`) |
 
 ## rectifier
 

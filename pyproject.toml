@@ -26,6 +26,7 @@ upms-network = "upms.services.network_main:main"
 upms-remote = "upms.services.remote_main:main"
 upms-led = "upms.services.led_main:main"
 upms-provision = "upms.services.provision:main"
+upms-collector = "upms.services.collector_main:main"
 
 [dependency-groups]
 dev = [

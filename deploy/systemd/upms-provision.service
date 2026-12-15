@@ -2,7 +2,7 @@
 Description=UPMS device provisioning
 After=mariadb.service
 Wants=mariadb.service
-Before=upms-sender.service upms-remote.service upms-network.service upms-led.service
+Before=upms-collector.service upms-sender.service upms-remote.service upms-network.service upms-led.service
 PartOf=upms.target
 
 [Service]

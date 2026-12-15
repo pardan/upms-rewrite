@@ -1,0 +1,38 @@
+[Unit]
+Description=UPMS device collector
+After=network-online.target mariadb.service
+Wants=network-online.target mariadb.service
+PartOf=upms.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+ExecStart=/opt/upms/current/venv/bin/python -m upms.services.collector_main
+WatchdogSec=120
+User=upms
+Group=upms
+SupplementaryGroups=gpio dialout
+Restart=always
+RestartSec=5
+NotifyAccess=main
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+DevicePolicy=closed
+DeviceAllow=char-gpiochip rw
+DeviceAllow=char-ttyS rw
+ProtectKernelTunables=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=upms.target
