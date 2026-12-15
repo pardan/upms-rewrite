@@ -82,7 +82,7 @@ Versi 0.1, 15 Desember 2026. Urutan kerja dari PRD.md dan ARCHITECTURE.md. Tahap
 | Strategi power final: safe state (rencana di dokumen ini) atau shutdown dengan power manager di revisi board. Deck action plan masih menulis shutdown rapi | Sebelum Tahap 2 |
 | Mekanisme update ke unit di site | Setelah Tahap 5 |
 | Watchdog eksternal | Tahap 5 |
-| Merek tambahan yang harus didukung | Sesuai ketersediaan perangkat |
+| Merek tambahan: kode ditulis dari source lama (D-10..D-21), selesai setelah diuji dengan perangkatnya | Sesuai ketersediaan perangkat |
 
 ## Risiko
 

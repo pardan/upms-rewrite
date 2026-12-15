@@ -28,7 +28,12 @@ class SerialLink:
             raise InvalidFrameError(f"expected {expected_bytes} bytes exceeds limit")
         self._port.reset_input_buffer()
         self._port.write(request)
-        return self._read_exact(expected_bytes)
+        return self.receive(expected_bytes)
+
+    def receive(self, size: int) -> bytes:
+        if size > self._max_frame_bytes:
+            raise InvalidFrameError(f"expected {size} bytes exceeds limit")
+        return self._read_exact(size)
 
     def exchange_until(self, request: bytes, terminator: bytes) -> bytes:
         self._port.reset_input_buffer()

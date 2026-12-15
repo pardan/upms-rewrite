@@ -27,3 +27,23 @@ def output_line(
     )
     with gpiod.request_lines(chip, consumer=consumer, config={offset: settings}) as request:
         yield GpiodOutput(request, offset)
+
+
+class GpiodInputs:
+    def __init__(self, request: gpiod.LineRequest, offsets: dict[str, int]) -> None:
+        self._request = request
+        self._offsets = offsets
+
+    def levels(self) -> dict[str, int]:
+        return {
+            name: 1 if self._request.get_value(offset) == Value.ACTIVE else 0
+            for name, offset in self._offsets.items()
+        }
+
+
+@contextmanager
+def input_lines(chip: str, offsets: dict[str, int], consumer: str) -> Iterator[GpiodInputs]:
+    settings = gpiod.LineSettings(direction=Direction.INPUT)
+    config = dict.fromkeys(offsets.values(), settings)
+    with gpiod.request_lines(chip, consumer=consumer, config=config) as request:
+        yield GpiodInputs(request, offsets)
