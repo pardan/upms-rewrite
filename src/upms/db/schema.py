@@ -54,6 +54,7 @@ device = Table(
     Column("port", String(64)),
     Column("enabled", Boolean, nullable=False, default=True),
     Column("poll_interval_s", Integer, nullable=False, default=10),
+    Column("options", JSON),
     CheckConstraint(_one_of("kind", DEVICE_KINDS), name="kind"),
     CheckConstraint("poll_interval_s > 0", name="poll_interval_s"),
 )

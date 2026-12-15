@@ -80,7 +80,7 @@ Semua timestamp UTC, kolom `ts DATETIME(3)`.
 
 | Tabel | Kolom utama | Catatan |
 | --- | --- | --- |
-| `device` | id, kind, brand, address, port, enabled, poll_interval_s | kind: bms, rectifier, sensor, di |
+| `device` | id, kind, brand, address, port, enabled, poll_interval_s, options JSON | kind: bms, rectifier, sensor, di |
 | `reading` | id, ts, device_id, data JSON | Retention diatur `setting.retention_days` |
 | `latest_reading` | device_id PK, ts, data JSON | Untuk dashboard dan payload |
 | `alarm` | id, device_id, code, level, started_at, ended_at | Alarm aktif: `ended_at IS NULL` |
