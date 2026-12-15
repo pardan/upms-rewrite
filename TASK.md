@@ -1,0 +1,112 @@
+# TASK: UPMS Software Rewrite
+
+Versi 0.1, 15 Desember 2026. Pecahan PLAN.md menjadi task yang bisa dikerjakan satu per satu. ID tetap walau urutan berubah. Status: `todo`, `doing`, `done`, `blocked`.
+
+Aturan untuk setiap task kode: lolos `ruff`, `mypy`, dan `pytest`; komentar seminimal mungkin (ARCHITECTURE.md bagian 12). Task web mengikuti DESIGN.md.
+
+## Tahap 1: Setup
+
+| ID | Task | Output | Selesai jika | Bergantung | Status |
+| --- | --- | --- | --- | --- | --- |
+| S-01 | Buat git repository `upms-rewrite` | Repository, branch `main` terlindungi | Push pertama berisi PRD, ARCHITECTURE, PLAN, TASK, DESIGN | | doing |
+| S-02 | Simpan source lama sebagai acuan | Folder `legacy/` | Source `upms`, `upms_network_v10C.c`, `upms_mqtt.c`, web, script, crontab tersimpan dengan catatan asal | | done |
+| S-03 | Kerangka project Python | `pyproject.toml`, lockfile, `src/upms/`, `tests/` | `ruff`, `mypy`, `pytest` jalan di laptop | S-01 | done |
+| S-04 | Rakit test bench | Test bench lengkap | Orange Pi, PCB UPMS, RS485, BMS ZTT, sensor TH, modem, 48 V menyala dan terhubung | | todo |
+| S-05 | Siapkan adaptor recording | USB-TTL dan USB-RS485 | Bisa membaca jalur TX RS485 dari laptop | | todo |
+| S-06 | Pilih dan uji Orange Pi OS server | Catatan versi OS dan Python | Boot, `/dev/ttyS5`, libgpiod, RTC di i2c-3, modem USB berjalan | S-04 | todo |
+| S-07 | Tool recording bus | `tools/record_bus.py` | Menyimpan frame RS485 dan hasil SNMP dengan timestamp ke file | S-03, S-05 | doing |
+| S-08 | Recording BMS ZTT dan sensor TH | `tests/fixtures/rs485/` | Minimal 24 jam recording address 1-3 dan 30 | S-07 | todo |
+| S-09 | Recording rectifier Huawei | `tests/fixtures/snmp/` | Snapshot semua OID yang dibaca software lama | S-07 | todo |
+| S-10 | Dokumentasi payload NMS | `docs/payload-nms.md` | Struktur JSON, topik, interval, dan contoh payload asli dari software lama | S-02 | doing |
+| S-11 | Dokumentasi perintah DMT | `docs/dmt-protocol.md` | Topik, format perintah, dan balasan untuk remote, reboot, parameter | S-04 | todo |
+| S-12 | Uji ATmega | `docs/atmega.md` | Jeda setelah `<rst>`, relay yang diputus, perilaku saat RS485 sepi tercatat | S-05 | todo |
+| S-13 | Uji power-on board lama | Catatan di `docs/atmega.md` | Diketahui apakah Orange Pi menyala lagi saat 48 V kembali setelah shutdown | S-04 | todo |
+| S-14 | Keputusan strategi power | Catatan di PLAN.md | Safe state atau shutdown dengan power manager diputuskan | S-12, S-13 | todo |
+
+## Tahap 2: Core software
+
+| ID | Task | Output | Selesai jika | Bergantung | Status |
+| --- | --- | --- | --- | --- | --- |
+| C-01 | Langkah build image | `deploy/image/` | Image dari Orange Pi OS server bisa dibangun ulang dari langkah tertulis | S-06 | todo |
+| C-02 | Root read-only dan partisi data | Bagian dari C-01 | Root read-only setelah boot; `/data` read-write; journald di `/data/journal` | C-01 | todo |
+| C-03 | Hardening OS | `deploy/nftables/`, konfigurasi SSH | SSH key only, root login mati, nftables aktif, layanan tidak terpakai tidak terpasang | C-01 | todo |
+| C-04 | Waktu | Konfigurasi chrony dan RTC | Jam benar setelah boot tanpa network; sinkron saat online | C-01 | todo |
+| C-05 | MariaDB | `deploy/mariadb/` | Datadir di `/data/mysql`, konfigurasi tuning, user per service | C-02 | todo |
+| C-06 | Schema dan migrasi | `src/upms/db/`, `migrations/` | Semua tabel di ARCHITECTURE.md bagian 4 dibuat lewat Alembic | C-05, S-03 | todo |
+| C-07 | Modul config | `src/upms/config.py` | Membaca `upms.toml`, `secrets.toml`, dan tabel `setting`; credential tidak pernah masuk log | C-06 | doing |
+| C-08 | Kerangka service | Base loop, heartbeat systemd, logging | Service contoh di-restart systemd saat berhenti mengirim heartbeat | C-07 | doing |
+| C-09 | Unit systemd | `deploy/systemd/` | Semua service dengan `Restart=always`, `WatchdogSec`, opsi hardening | C-08 | todo |
+| C-10 | `upms-sender` | `src/upms/services/sender.py` | Outbox terkirim urut lewat MQTT TLS; gagal kirim tidak menghapus data; `link_status` terisi | C-08, S-10 | todo |
+| C-11 | Klien modem HiLink | `src/upms/hw/modem.py` | Baca sinyal, operator, kuota; reboot lewat API; semua request ber-timeout | C-03 | todo |
+| C-12 | Relay dan USB reset | `src/upms/hw/relay.py`, `src/upms/hw/usb.py` | Relay PC11 lewat libgpiod; USB reset lewat sysfs | S-06 | todo |
+| C-13 | `upms-network` | `src/upms/services/network.py` | Reset bertahap API, USB, relay dengan batas dan jeda; tercatat di `event_log` | C-10, C-11, C-12 | todo |
+| C-14 | `upms-power` | `src/upms/services/power.py` | Strategi dari S-14 berjalan; perintah `reboot` dari tabel `command` dieksekusi dan tercatat | C-08, S-14 | todo |
+| C-15 | `upms-remote` | `src/upms/services/remote.py` | Perintah DMT tervalidasi; frpc dengan token dan TLS berjalan sesuai durasi lalu berhenti | C-08, S-11 | todo |
+| C-16 | `upms-led` | `src/upms/services/led.py` | LED running dan alarm sesuai status | C-08 | todo |
+| C-17 | `upms-provision` | `src/upms/services/provision.py` | Hostname, serial number, password unik, key SSH dibuat sekali | C-07 | todo |
+| C-18 | Migrasi data lama | `tools/migrate_legacy.py` | Config dan data dari MariaDB 10.5 lama masuk ke schema baru | C-06 | todo |
+| C-19 | Release dan rollback | Script install | Install ke `/opt/upms/releases/<versi>`, migrasi, ganti symlink, rollback ke versi sebelumnya berhasil | C-09 | todo |
+| C-20 | Uji power loss Tahap 2 | Laporan di `docs/testing/` | Cabut power berulang tanpa microSD atau database rusak | C-02, C-05, C-14 | todo |
+
+## Tahap 3: Driver perangkat
+
+| ID | Task | Output | Selesai jika | Bergantung | Status |
+| --- | --- | --- | --- | --- | --- |
+| D-01 | Interface driver | `src/upms/drivers/base.py` | Kontrak `read()` dengan timeout, batas panjang baca, port dibuka per siklus | S-03 | done |
+| D-02 | Driver BMS ZTT | `src/upms/drivers/bms/ztt.py` | Lolos unit test dengan recording S-08; nilai sama dengan software lama di test bench | D-01, S-08 | todo |
+| D-03 | Driver sensor TH | `src/upms/drivers/sensor/th_modbus.py` | Lolos unit test dengan recording; nilai sama dengan software lama | D-01, S-08 | todo |
+| D-04 | Driver rectifier Huawei | `src/upms/drivers/rectifier/huawei.py` | Lolos unit test dengan snapshot S-09; nilai sama dengan software lama | D-01, S-09 | todo |
+| D-05 | Driver DI | `src/upms/drivers/di.py` | Pintu, baterai dicuri, 48 V terbaca benar lewat libgpiod | D-01, S-06 | todo |
+| D-06 | `upms-collector` | `src/upms/services/collector.py` | Polling per device sesuai interval; batch insert; `latest_reading` terbarui | D-02..D-05, C-08 | todo |
+| D-07 | Deteksi alarm | `src/upms/services/alarm.py` | Alarm threshold, komunikasi putus, dan DI tercatat dengan waktu mulai dan selesai | D-06 | todo |
+| D-08 | Pembentuk payload NMS | `src/upms/payload/` | Payload identik strukturnya dengan contoh di `docs/payload-nms.md`; masuk ke `outbox` | D-06, S-10 | todo |
+| D-09 | Uji payload di NMS | Laporan di `docs/testing/` | NMS menerima dan menampilkan data dari test bench | D-08, C-10 | todo |
+
+## Tahap 4: Web
+
+| ID | Task | Output | Selesai jika | Bergantung | Status |
+| --- | --- | --- | --- | --- | --- |
+| W-01 | Kerangka FastAPI dan template | `src/upms/web/` | App shell (top bar, sidebar, konten) sesuai DESIGN.md bagian 7 | C-07 | todo |
+| W-02 | Design tokens dan CSS dasar | `static/css/` | Token light dan dark dari DESIGN.md bagian 4; tidak ada hex di CSS komponen | W-01 | todo |
+| W-03 | Font lokal | `static/fonts/` | IBM Plex Sans dan Mono ter-load tanpa internet | W-01 | todo |
+| W-04 | Komponen | Template parsial | Readout, status chip, tabel, tombol, input, tabs, dialog, banner perubahan sesuai DESIGN.md bagian 8 | W-02 | todo |
+| W-05 | State UI | Template parsial | Memuat, kosong, gagal, data basi, offline, device tidak merespons tersedia di semua komponen data | W-04 | todo |
+| W-06 | Auth | Login, session, CSRF, role | Login dan logout bekerja; role membatasi halaman dan action; form ditolak tanpa token CSRF | C-06 | todo |
+| W-07 | Dashboard | Halaman dan fragment HTMX | Data dari `latest_reading`, `alarm`, `link_status`, `modem_status`; terbarui berkala | W-04, D-06 | todo |
+| W-08 | Halaman BMS, Rectifier, Sensor dan DI | Halaman | Menampilkan semua nilai yang dibaca driver | W-04, D-06 | todo |
+| W-09 | Halaman Alarm | Halaman | Alarm aktif dan riwayat dengan filter waktu dan device | W-04, D-07 | todo |
+| W-10 | Halaman Data log | Halaman, grafik, export | Grafik sesuai DESIGN.md bagian 11, tabel fallback, `Export CSV` menghasilkan file | W-04, D-06 | todo |
+| W-11 | Halaman Event log | Halaman | Event dengan waktu dan alasan, filter jenis event | W-04 | todo |
+| W-12 | Halaman Config | Halaman dengan tabs | Network, MQTT, Device, Site, Waktu, Remote, Threshold tersimpan ke `setting` dan dipakai service tanpa restart | W-04, C-07 | todo |
+| W-13 | Halaman User | Halaman | Tambah, ubah, nonaktifkan user; password bcrypt | W-06 | todo |
+| W-14 | Halaman System | Halaman | Status service, versi, reboot dan remote lewat tabel `command` dengan dialog konfirmasi | W-04, C-14, C-15 | todo |
+| W-15 | Toggle tema | Top bar | Light dan dark lengkap di semua halaman; pilihan tersimpan | W-02 | todo |
+| W-16 | Mobile | Semua halaman | Tanpa scroll horizontal di 375 px; menu bisa dibuka dan ditutup; target sentuh 44 px | W-07..W-14 | todo |
+| W-17 | Review teks UI | Checklist | Tidak ada teks penjelasan; semua teks termasuk jenis di DESIGN.md bagian 3 | W-07..W-14 | todo |
+| W-18 | Review accessibility | Checklist | Keyboard penuh, focus terlihat, label field, kontras AA di kedua tema | W-15, W-16 | todo |
+| W-19 | Uji security web | Laporan di `docs/testing/` | Login, CSRF, validasi input, tanpa shell dari web, tanpa sudo | W-06..W-14 | todo |
+
+## Tahap 5: Full testing
+
+| ID | Task | Output | Selesai jika | Bergantung | Status |
+| --- | --- | --- | --- | --- | --- |
+| T-01 | Uji berhari-hari | Laporan | Minimal 7 hari tanpa reboot yang tidak tercatat alasannya | Tahap 4 | todo |
+| T-02 | Power loss berulang | Laporan | Minimal 100 kali di berbagai titik tanpa microSD atau database rusak | Tahap 4 | todo |
+| T-03 | 48 V hilang dan kembali | Laporan | Sebelum dan sesudah baterai habis; Orange Pi selalu kembali berjalan | Tahap 4 | todo |
+| T-04 | Offline lama | Laporan | Modem dicabut, ping diblokir, server tidak terjangkau; data terkirim lengkap setelah online | Tahap 4 | todo |
+| T-05 | Gangguan RS485 | Laporan | Kabel panjang, device tidak merespons, device dicabut saat polling; service tetap jalan | Tahap 4 | todo |
+| T-06 | Recovery | Laporan | Service di-kill, kernel hang dipaksa, MariaDB berhenti; sistem pulih sendiri | Tahap 4 | todo |
+| T-07 | Keputusan watchdog eksternal | Catatan di PLAN.md | ATmega dilepas, firmware baru, atau IC watchdog diputuskan dari hasil T-01..T-06 | T-01..T-06 | todo |
+| T-08 | Laporan full testing | `docs/testing/full-testing.md` | Semua hasil, temuan, dan keputusan tercatat | T-01..T-07 | todo |
+
+## Catatan progres
+
+| ID | Sisa |
+| --- | --- |
+| S-01 | Repository lokal sudah dibuat (`git init`, branch `main`). Belum ada remote, jadi push dan proteksi branch belum bisa |
+| S-02 | Disimpan di folder `legacy/` (di-ignore git, tidak masuk repository), dengan `legacy/README.md` berisi asal file |
+| S-07 | Kode dan unit test selesai. Belum diuji dengan adaptor USB-RS485 dan rectifier asli (butuh S-05). Pemisahan frame berdasarkan jeda 3,5 karakter; latency adaptor USB bisa membuat frame tergabung |
+| C-07 | Baca `upms.toml` dan `secrets.toml` selesai. Baca tabel `setting` menunggu C-06 |
+| C-08 | Base loop, heartbeat (`WATCHDOG=1`), logging ke stdout selesai. Uji restart oleh systemd menunggu Orange Pi (S-06) |
+| S-10 | `docs/payload-nms.md` selesai dari source. Contoh payload masih rekonstruksi dari kode; perlu payload tertangkap dari test bench, dan status TLS port 8883 belum pasti (kode lama tanpa opsi TLS) |
+| D-01 | `Reading`, `Driver`, `SerialLink` (timeout dan batas panjang frame), `open_link` per siklus |

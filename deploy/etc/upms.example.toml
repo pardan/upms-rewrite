@@ -1,0 +1,35 @@
+[database]
+host = "127.0.0.1"
+port = 3306
+name = "upms"
+user = "upms"
+
+[rs485]
+port = "/dev/ttyS5"
+baudrate = 9600
+timeout_s = 1.0
+max_frame_bytes = 512
+
+[nms]
+host = "mqtt-nms.mitratel.co.id"
+port = 8883
+tls = true
+
+[dmt]
+host = "103.82.242.39"
+port = 1883
+tls = false
+
+# Line offsets on gpiochip0 (H616: bank * 32 + pin). PC6 and PC11 from legacy config; others to be confirmed in S-06.
+[gpio]
+chip = "/dev/gpiochip0"
+led_run = 0
+led_alarm = 0
+modem_relay = 75
+di_door = 70
+di_battery = 0
+di_mains = 0
+
+[remote]
+server_host = "103.82.242.39"
+server_port = 40000
