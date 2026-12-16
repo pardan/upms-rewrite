@@ -9,6 +9,7 @@ Dibangun dari image resmi `Orangepizero3_1.0.4_debian_bookworm_server_linux6.1.3
 | Image dasar `.img` | Ekstrak `.7z` resmi dengan `7z x` |
 | Release `upms-<versi>.tar.gz` | `uv run python -m tools.build_release` |
 | Hash password root | `openssl passwd -6` |
+| File `authorized_keys` untuk root (opsional) | Public key teknisi, satu per baris |
 | `frpc` linux arm64 (opsional) | Release resmi fatedier/frp, versi sama dengan server frp |
 
 Host build: Linux sebagai root, aarch64 atau x86_64 dengan `qemu-user-static` dan binfmt aarch64 (WSL Ubuntu bisa). Butuh `parted`, `sfdisk`, `e2fsprogs`, `losetup`.
@@ -18,6 +19,7 @@ Host build: Linux sebagai root, aarch64 atau x86_64 dengan `qemu-user-static` da
 ```
 export ROOT_PASSWORD_HASH='...'
 export FRPC_BIN=/path/frpc
+export ROOT_AUTHORIZED_KEYS=/path/authorized_keys
 deploy/image/build-image.sh Orangepizero3_1.0.4_debian_bookworm_server_linux6.1.31.img dist/upms-<versi>.tar.gz upms-<versi>.img
 ```
 

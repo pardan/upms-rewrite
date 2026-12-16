@@ -2,7 +2,8 @@
 # Builds a UPMS image from the official Orange Pi OS server image. Run as root on a Linux host
 # (aarch64, or x86_64 with qemu-user-static and binfmt for aarch64).
 # Usage: build-image.sh BASE_IMG RELEASE_TGZ OUT_IMG
-# Env: ROOT_PASSWORD_HASH (required), FRPC_BIN (optional), ROOT_SIZE_MIB (4096), DATA_SIZE_MIB (512)
+# Env: ROOT_PASSWORD_HASH (required), FRPC_BIN, ROOT_AUTHORIZED_KEYS (optional files),
+# ROOT_SIZE_MIB (4096), DATA_SIZE_MIB (512)
 set -euo pipefail
 
 BASE=$1
@@ -55,6 +56,7 @@ mkdir -p "$WORK"
 cp -a "$HERE/setup-os.sh" "$HERE/rootfs" "$HERE/seed" "$WORK/"
 cp "$RELEASE" "$WORK/release.tar.gz"
 [ -z "${FRPC_BIN:-}" ] || cp "$FRPC_BIN" "$WORK/frpc"
+[ -z "${ROOT_AUTHORIZED_KEYS:-}" ] || cp "$ROOT_AUTHORIZED_KEYS" "$WORK/authorized_keys"
 
 resolv="$MNT/etc/resolv.conf"
 resolv_backup="$WORK/resolv.conf.orig"
@@ -64,6 +66,7 @@ cp /etc/resolv.conf "$resolv"
 
 chroot "$MNT" env ROOT_PASSWORD_HASH="$ROOT_PASSWORD_HASH" \
   FRPC_BIN="${FRPC_BIN:+/tmp/upms-image/frpc}" \
+  ROOT_AUTHORIZED_KEYS="${ROOT_AUTHORIZED_KEYS:+/tmp/upms-image/authorized_keys}" \
   /bin/bash /tmp/upms-image/setup-os.sh /tmp/upms-image/release.tar.gz
 
 rm -f "$resolv"

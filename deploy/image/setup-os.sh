@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs as root inside the target root filesystem (chroot from build-image.sh).
 # Usage: setup-os.sh RELEASE_TGZ
-# Env: ROOT_PASSWORD_HASH (crypt hash, required), FRPC_BIN (optional path to frpc binary)
+# Env: ROOT_PASSWORD_HASH (crypt hash, required), FRPC_BIN (optional path to frpc binary),
+# ROOT_AUTHORIZED_KEYS (optional path to an authorized_keys file for root)
 set -euo pipefail
 
 RELEASE=$1
@@ -99,6 +100,10 @@ chmod 600 /data/etc/NetworkManager/system-connections/*
 [ -f /data/etc/upms.toml ] || install -m 644 "$DEPLOY/etc/upms.example.toml" /data/etc/upms.toml
 
 usermod -p "$ROOT_PASSWORD_HASH" root
+if [ -n "${ROOT_AUTHORIZED_KEYS:-}" ]; then
+  install -d -m 700 /root/.ssh
+  install -m 600 "$ROOT_AUTHORIZED_KEYS" /root/.ssh/authorized_keys
+fi
 if id orangepi > /dev/null 2>&1; then userdel -r orangepi 2> /dev/null || userdel orangepi; fi
 rm -f /root/.not_logged_in_yet /etc/sudoers.d/90-lab
 truncate -s 0 /etc/machine-id
