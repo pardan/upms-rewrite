@@ -44,8 +44,11 @@ done
 apt-get clean
 rm -rf /var/lib/apt/lists/*
 
+chown -R root:root "$HERE/rootfs" "$HERE/seed"
+find "$HERE/rootfs" "$HERE/seed" -type d -exec chmod 755 {} +
+find "$HERE/rootfs" "$HERE/seed" -type f -exec chmod 644 {} +
+chmod 755 "$HERE"/rootfs/usr/local/sbin/*
 cp -a "$HERE/rootfs/." /
-chmod 755 /usr/local/sbin/upms-data-grow
 
 sed -i '/^overlays=/d' /boot/orangepiEnv.txt
 echo 'overlays=ph-i2c3 ph-uart5' >> /boot/orangepiEnv.txt
@@ -72,6 +75,7 @@ printf '#!/usr/sbin/nft -f\ninclude "%s/nftables/upms.nft"\n' "$DEPLOY" > /etc/n
 
 for unit in "$DEPLOY"/systemd/*; do systemctl link "$unit"; done
 systemctl enable upms.target upms-rtc.service upms-rtc-save.timer upms-data-grow.service \
+  upms-mysql-init.service \
   nftables.service chrony.service mariadb.service
 for unit in orangepi-ramlog.service orangepi-resize-filesystem.service orangepi-firstrun.service \
   orangepi-firstrun-config.service; do
@@ -88,13 +92,10 @@ LABEL=upms-data /data ext4 defaults,noatime,errors=remount-ro 0 2
 EOF
 sed -i 's/,commit=600//' /etc/fstab
 
-mkdir -p /data/etc /data/journal /data/chrony /data/mysql /var/log/journal
+mkdir -p /data/etc /data/journal /data/chrony /var/log/journal
 chown root:systemd-journal /data/journal
 chmod 2755 /data/journal
 chown _chrony:_chrony /data/chrony
-chown mysql:mysql /data/mysql
-[ -d /data/mysql/mysql ] || mariadb-install-db --user=mysql --datadir=/data/mysql \
-  --auth-root-authentication-method=socket --skip-test-db > /dev/null
 cp -a "$HERE/seed/." /data/
 chmod 700 /data/etc/NetworkManager/system-connections
 chmod 600 /data/etc/NetworkManager/system-connections/*

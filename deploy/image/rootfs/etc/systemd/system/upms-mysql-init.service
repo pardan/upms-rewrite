@@ -1,0 +1,13 @@
+[Unit]
+Description=Create the MariaDB datadir on /data
+RequiresMountsFor=/data
+After=upms-data-grow.service
+Before=mariadb.service
+ConditionPathExists=!/data/mysql/mysql
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/upms-mysql-init
+
+[Install]
+RequiredBy=mariadb.service

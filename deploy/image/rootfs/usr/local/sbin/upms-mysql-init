@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+datadir=/data/mysql
+[ -d "$datadir/mysql" ] && exit 0
+install -d -o mysql -g mysql -m 750 "$datadir"
+mariadb-install-db --user=mysql --datadir="$datadir" --auth-root-authentication-method=socket \
+  --skip-test-db > /dev/null

@@ -17,6 +17,16 @@ def run(arguments: Sequence[str]) -> None:
     subprocess.run(list(arguments), check=True, cwd=PROJECT)
 
 
+def normalized(info: tarfile.TarInfo) -> tarfile.TarInfo:
+    executable = (
+        info.isdir() or info.name.endswith(".sh") or info.name.startswith("site-packages/bin/")
+    )
+    info.mode = 0o755 if executable else 0o644
+    info.uid = info.gid = 0
+    info.uname = info.gname = "root"
+    return info
+
+
 def git_version() -> str:
     result = subprocess.run(
         ["git", "describe", "--tags", "--always", "--dirty"],
@@ -74,7 +84,8 @@ def build(version: str, out_dir: Path, platform: str, python: str) -> Path:
     artifact = out_dir / f"upms-{version}.tar.gz"
     with tarfile.open(artifact, "w:gz") as archive:
         for path in sorted(work.rglob("*")):
-            archive.add(path, arcname=path.relative_to(work).as_posix(), recursive=False)
+            arcname = path.relative_to(work).as_posix()
+            archive.add(path, arcname=arcname, recursive=False, filter=normalized)
     shutil.rmtree(work)
     return artifact
 
