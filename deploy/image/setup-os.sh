@@ -59,6 +59,7 @@ python3 /tmp/upms-installer/deploy/upms_release.py --offline install "$RELEASE"
 rm -rf /tmp/upms-installer
 DEPLOY=/opt/upms/current/deploy
 
+mkdir -p /etc/sysusers.d
 ln -sfn "$DEPLOY/sysusers.d/upms.conf" /etc/sysusers.d/upms.conf
 systemd-sysusers
 ln -sfn "$DEPLOY/udev/99-upms-gpio.rules" /etc/udev/rules.d/99-upms-gpio.rules
