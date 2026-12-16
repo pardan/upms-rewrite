@@ -114,7 +114,7 @@ Software UPMS di-rewrite dari C, PHP, dan shell script ke Python, berjalan di Or
 
 | ID | Kebutuhan |
 | --- | --- |
-| N-01 | Jalan di Orange Pi Zero 3 RAM 1 GB; total RAM aplikasi dan MariaDB di bawah 300 MB saat normal |
+| N-01 | Jalan di Orange Pi Zero 3 RAM 1 GB; total RAM aplikasi dan MariaDB di bawah 350 MB saat normal (dinaikkan dari 300 MB, keputusan pengguna 16 Des 2026) |
 | N-02 | Root filesystem read-only; semua tulisan di partisi data |
 | N-03 | Service yang gagal di-restart systemd dalam hitungan detik; kernel hang ditangani watchdog |
 | N-04 | Semua koneksi keluar punya timeout; tidak ada loop tanpa batas |
