@@ -26,3 +26,9 @@ def test_overlayroot_leaves_data_partition_writable() -> None:
     config = (IMAGE / "rootfs/etc/overlayroot.local.conf").read_text()
 
     assert 'overlayroot="tmpfs:recurse=0"' in config
+
+
+def test_enabled_units_follow_the_current_release() -> None:
+    script = (IMAGE / "setup-os.sh").read_text()
+
+    assert '"$DEPLOY/${target#/opt/upms/releases/*/deploy/}"' in script

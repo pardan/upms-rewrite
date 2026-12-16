@@ -77,6 +77,12 @@ for unit in "$DEPLOY"/systemd/*; do systemctl link "$unit"; done
 systemctl enable upms.target upms-rtc.service upms-rtc-save.timer upms-data-grow.service \
   upms-mysql-init.service \
   nftables.service chrony.service mariadb.service
+for link in /etc/systemd/system/*.wants/* /etc/systemd/system/*.requires/*; do
+  target=$(readlink "$link")
+  case $target in
+    /opt/upms/releases/*/deploy/*) ln -sfn "$DEPLOY/${target#/opt/upms/releases/*/deploy/}" "$link" ;;
+  esac
+done
 for unit in orangepi-ramlog.service orangepi-resize-filesystem.service orangepi-firstrun.service \
   orangepi-firstrun-config.service; do
   systemctl disable "$unit" 2>/dev/null || true
